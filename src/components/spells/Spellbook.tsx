@@ -102,14 +102,14 @@ export const Spellbook: React.FC<SpellbookProps> = ({
     if (editingId) {
       // Id conservado: la edición sobrevive a la fusión con la nube/local.
       onUpdateSpells(spells.map(s => s.id === editingId ? { ...s, ...data } : s));
-      toast.success(`Hechizo «${cleanName}» actualizado.`);
+      toast.success(`Conjuro «${cleanName}» actualizado.`);
     } else {
       const newSpell: Spell = {
         id: `sp-${Date.now()}`,
         ...data,
       };
       onUpdateSpells([...spells, newSpell]);
-      toast.success(`Hechizo «${cleanName}» añadido al grimorio.`);
+      toast.success(`Conjuro «${cleanName}» añadido al grimorio.`);
     }
     setIsModalOpen(false);
     resetForm();
@@ -173,7 +173,7 @@ export const Spellbook: React.FC<SpellbookProps> = ({
             <BookOpen className="w-6 h-6 text-indigo-400" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-100">Biblioteca y Grimorio de Hechizos</h2>
+            <h2 className="text-xl font-bold text-slate-100">Biblioteca y Grimorio de Conjuros</h2>
             <p className="text-xs text-slate-400">{spells.length} conjuros registrados</p>
           </div>
         </div>
@@ -220,7 +220,7 @@ export const Spellbook: React.FC<SpellbookProps> = ({
             className="btn btn-primary flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
-            Nuevo Hechizo
+            Nuevo Conjuro
           </button>
         </div>
       </div>
@@ -232,7 +232,7 @@ export const Spellbook: React.FC<SpellbookProps> = ({
           title={spells.length === 0 ? 'El grimorio está vacío' : 'Sin resultados'}
           description={
             spells.length === 0
-              ? 'Aún no hay conjuros: revisa la conexión o crea el primero desde «Nuevo Hechizo».'
+              ? 'Aún no hay conjuros: revisa la conexión o crea el primero desde «Nuevo Conjuro».'
               : 'Ningún conjuro coincide con la búsqueda, el nivel o la escuela seleccionados.'
           }
           actionLabel="Limpiar filtros"
@@ -297,7 +297,7 @@ export const Spellbook: React.FC<SpellbookProps> = ({
               <button
                 onClick={() => openEdit(spell)}
                 className="btn btn-icon text-slate-400 hover:text-amber-400 hover:bg-amber-500/10"
-                title="Editar hechizo" aria-label="Editar hechizo"
+                title="Editar conjuro" aria-label="Editar conjuro"
               >
                 <Pencil className="w-4 h-4" />
               </button>
@@ -331,13 +331,13 @@ export const Spellbook: React.FC<SpellbookProps> = ({
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="card p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
-              {editingId ? 'Editar Hechizo' : 'Registrar Nuevo Hechizo / Conjuro'}
+              {editingId ? 'Editar Conjuro' : 'Registrar Nuevo Conjuro'}
             </h3>
 
             <form onSubmit={handleSaveSpell} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="label">Nombre del Hechizo</label>
+                  <label className="label">Nombre del Conjuro</label>
                   <input
                     type="text"
                     required
@@ -430,7 +430,7 @@ export const Spellbook: React.FC<SpellbookProps> = ({
               </div>
 
               <div>
-                <label className="label">Descripción Completa del Hechizo</label>
+                <label className="label">Descripción Completa del Conjuro</label>
                 <textarea
                   rows={4}
                   required
@@ -456,7 +456,7 @@ export const Spellbook: React.FC<SpellbookProps> = ({
                   type="submit"
                   className="btn btn-primary text-sm"
                 >
-                  Crear Hechizo
+                  Crear Conjuro
                 </button>
               </div>
             </form>

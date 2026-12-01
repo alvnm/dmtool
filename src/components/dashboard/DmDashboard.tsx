@@ -105,7 +105,7 @@ export const DmDashboard: React.FC<DmDashboardProps> = ({
     {
       id: 'spells',
       icon: BookOpen,
-      title: 'Grimorio de Hechizos',
+      title: 'Grimorio de Conjuros',
       detail: 'Biblioteca arcana',
       count: spells.length,
       iconClass: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400',

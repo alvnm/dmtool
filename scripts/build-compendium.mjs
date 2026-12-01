@@ -21,6 +21,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { COMMON_TRANSLATIONS, COMMON_ACTIONS, COMMON_TRAITS } from './srd-translations.mjs';
+import { SPELL_TRANSLATIONS } from './spell-translations.mjs';
+import { esFormula, polishEs } from './es-formulas.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -30,6 +33,60 @@ const SRC3 = path.join(ROOT, '.sources', 'spells1', 'spells.json');
 const OUT = path.join(ROOT, 'data', 'compendium');
 
 const REPORT = { warnings: [], conflicts: [], recovered: [], unknownLabels: [] };
+
+// ------------------------------------------------- traducciones literales
+// Descripciones de hechizos traducidas a mano (el SRD es prosa y las reglas
+// de es-formulas solo cubren fórmulas mecánicas). Se acumulan en ficheros
+// scripts/_trans/spell-descs.es-*.json con la forma { "<id>": "descripción" }.
+const TRANS_DIR = path.join(__dirname, '_trans');
+function loadSpellDescriptionsEs() {
+  const map = {};
+  if (!fs.existsSync(TRANS_DIR)) return map;
+  const files = fs.readdirSync(TRANS_DIR)
+    .filter((f) => /^spell-descs\.es.*\.json$/.test(f))
+    .sort();
+  for (const f of files) {
+    try {
+      Object.assign(map, JSON.parse(fs.readFileSync(path.join(TRANS_DIR, f), 'utf8')));
+    } catch (e) {
+      REPORT.warnings.push(`traducción no válida en ${f}: ${e.message}`);
+    }
+  }
+  return map;
+}
+const SPELL_DESC_ES = loadSpellDescriptionsEs();
+
+// Componentes materiales: se traduce el texto entre paréntesis y se conservan
+// las abreviaturas V/S/M. El mapa vive en scripts/_trans/spell-components.es.json
+// con la forma { "<texto material en inglés>": "<texto en español>" }.
+const SPELL_COMPONENTS_ES = (() => {
+  const p = path.join(TRANS_DIR, 'spell-components.es.json');
+  if (!fs.existsSync(p)) return {};
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (e) {
+    REPORT.warnings.push(`traducción no válida en spell-components.es.json: ${e.message}`);
+    return {};
+  }
+})();
+
+// Descripciones y nombres de monstruo traducidos a mano. es-formulas solo
+// cubre fórmulas mecánicas, así que la prosa que se queda en inglés se guarda
+// aquí, en scripts/_trans/monster-descs.es.json. La clave es la posición de la
+// entrada (`<id>|<kind>|<índice>|<campo>`) y el valor guarda el texto inglés
+// original junto a la traducción: si el origen cambia, el build avisa en vez de
+// aplicar una traducción que ya no corresponde.
+const MONSTER_DESC_ES = (() => {
+  const p = path.join(TRANS_DIR, 'monster-descs.es.json');
+  if (!fs.existsSync(p)) return {};
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (e) {
+    REPORT.warnings.push(`traducción no válida en monster-descs.es.json: ${e.message}`);
+    return {};
+  }
+})();
+const monsterTextKey = (id, kind, i, field) => `${id}|${kind}|${i}|${field}`;
 
 // ---------------------------------------------------------------- utilidades
 const stripCr = (s) => s.replace(/\r/g, '');
@@ -562,20 +619,71 @@ const ALIGN_ES = { 'lawful good': 'Legal Bueno', 'neutral good': 'Neutral Bueno'
   unaligned: 'Unaligned', 'any alignment': 'Neutral', 'any': 'Neutral' };
 
 function toAppMonster(m) {
+  // El id se calcula SIEMPRE sobre el nombre inglés original: los ficheros
+  // guardados por usuarios referencian ese id, así que no puede cambiar al
+  // traducir.
+  const id = slugify(m.name);
+  const manual = (kind, i, field, text) => {
+    const tr = MONSTER_DESC_ES[monsterTextKey(id, kind, i, field)];
+    if (!tr?.es) return undefined;
+    if (clean(tr.en) !== clean(text)) {
+      REPORT.warnings.push(`${m.name}: traducción manual desalineada en ${kind}[${i}].${field}`);
+      return undefined;
+    }
+    return tr.es;
+  };
+  const entry = (a, kind, i) => ({
+    name: manual(kind, i, 'name', a.name) ?? esEntryName(a.name),
+    desc: polishEs(manual(kind, i, 'desc', a.desc) ?? esDesc(a.desc)),
+  });
   return {
-    id: slugify(m.name),
-    name: m.name,
+    id,
+    name: COMMON_TRANSLATIONS[m.name] ?? m.name,
     size: SIZE_ES[m.size] || m.size || 'Mediano',
     type: TYPE_ES[(m.type || '').toLowerCase()] || m.type || 'Desconocido',
     alignment: ALIGN_ES[(m.alignment || '').toLowerCase()] || m.alignment || 'Neutral',
     ac: m.armor_class.value ?? 10,
     hp_max: m.hit_points ?? 0,
-    speed: m.speed || '30 ft.',
+    speed: esSpeed(m.speed || '30 ft.'),
     stats: m.abilities || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
     cr: m.challenge_rating ?? '0',
-    actions: m.actions.map((a) => ({ name: a.name, desc: a.desc })),
-    traits: m.traits.map((a) => ({ name: a.name, desc: a.desc })),
+    actions: m.actions.map((a, i) => entry(a, 'actions', i)),
+    traits: m.traits.map((a, i) => entry(a, 'traits', i)),
   };
+}
+
+// Nombre de acción/rasgo: primero el diccionario de acciones, luego el de
+// rasgos y por último el de monstruos (hay entradas compartidas, p. ej.
+// "Flying Sword" o "Invisibility").
+function esEntryName(name) {
+  return COMMON_ACTIONS[name] ?? COMMON_TRAITS[name] ?? COMMON_TRANSLATIONS[name] ?? name;
+}
+
+// Velocidad: "20 ft., fly 50 ft." -> "20 ft., vuelo 50 ft."
+function esSpeed(v) {
+  return clean(v)
+    .replace(/\bfly\b/gi, 'vuelo')
+    .replace(/\bswim\b/gi, 'natación')
+    .replace(/\bclimb\b/gi, 'trepar')
+    .replace(/\bburrow\b/gi, 'excavar')
+    .replace(/\bwalk\b/gi, 'caminar');
+}
+
+// Descripción: fórmulas traducidas + nombres de acción/rasgo citados dentro.
+// Si la prosa no es fórmula se queda en inglés (sin nombres a medio traducir).
+const NAME_KEYS = [
+  ...Object.keys(COMMON_ACTIONS), ...Object.keys(COMMON_TRAITS), ...Object.keys(COMMON_TRANSLATIONS),
+].filter((k) => k.length >= 4).sort((a, b) => b.length - a.length);
+
+function esDesc(desc) {
+  const t = esFormula(desc);
+  if (t === desc) return desc;
+  let out = t;
+  for (const k of NAME_KEYS) {
+    out = out.replace(new RegExp(`\\b${escapeRe(k)}\\b`, 'g'),
+      COMMON_ACTIONS[k] ?? COMMON_TRAITS[k] ?? COMMON_TRANSLATIONS[k]);
+  }
+  return out;
 }
 
 // ------------------------------------------------------------ B3: hechizos SRD
@@ -587,8 +695,30 @@ const SPELL_CLASS_ES = { bard: 'Bardo', cleric: 'Clérigo', druid: 'Druida', pal
 
 // Normaliza valores de tiempo/alcance/duración del SRD inglés a la etiqueta en español
 // que espera la UI (coherente con los datos de ejemplo del proyecto).
+// Tiempos y reacciones que no siguen una plantilla simple.
+const TIMING_ES = {
+  'Instantaneous or 1 hour (see below)': 'Instantáneo o 1 hora (ver más abajo)',
+  'Until dispelled or triggered': 'Hasta disiparse o activarse',
+  'Up to 1 hour': 'Hasta 1 hora',
+  'Up to 1 minute': 'Hasta 1 minuto',
+  'Up to 8 hours': 'Hasta 8 horas',
+  '1 action or 8 hours': '1 Acción u 8 horas',
+  '1 reaction, which you take when you take acid, cold, fire, lightning, or thunder damage':
+    '1 Reacción, que realizas cuando recibes daño de ácido, frío, fuego, relámpago o trueno',
+  '1 reaction, which you take when you or a creature within 60 feet of you falls':
+    '1 Reacción, que realizas cuando tú o una criatura a 60 pies de ti cae',
+  '1 reaction, which you take in response to being damaged by a creature within 60 feet of you that you can see':
+    '1 Reacción, que realizas en respuesta a recibir daño de una criatura a 60 pies de ti que puedas ver',
+  '1 reaction, which you take when you are hit by an attack or targeted by the magic missile spell':
+    '1 Reacción, que realizas cuando te alcanza un ataque o eres el objetivo del conjuro proyectil mágico',
+  '1 reaction, which you take when you see a creature within 60 feet of you casting a spell':
+    '1 Reacción, que realizas cuando ves a una criatura a 60 pies de ti lanzar un conjuro',
+};
+
 function esTiming(v) {
   let s = clean(v);
+  const key = s.replace(/\.$/, '');
+  if (TIMING_ES[key]) return TIMING_ES[key];
   s = s.replace(/^Instantaneous$/i, 'Instantáneo')
     .replace(/^Until dispelled$/i, 'Hasta disiparse')
     .replace(/^Concentration, up to\s+/i, 'Concentración, hasta ')
@@ -596,19 +726,45 @@ function esTiming(v) {
     .replace(/^1 bonus action$/i, '1 Acción adicional')
     .replace(/^1 action$/i, '1 Acción')
     .replace(/^1 reaction$/i, '1 Reacción')
-    .replace(/^1 minute$/i, '1 minuto').replace(/^(\d+) minutes$/i, '$1 minutos')
-    .replace(/^1 hour$/i, '1 hora').replace(/^(\d+) hours$/i, '$1 horas')
-    .replace(/^1 day$/i, '1 día').replace(/^(\d+) days$/i, '$1 días')
-    .replace(/^1 round$/i, '1 asalto');
+    .replace(/^Special$/i, 'Especial');
+  // Unidades sueltas, también dentro de "Concentración, hasta …".
+  s = s.replace(/\b(\d+)\s+minutes?\b/gi, (m, n) => `${n} ${n === '1' ? 'minuto' : 'minutos'}`)
+    .replace(/\b(\d+)\s+hours?\b/gi, (m, n) => `${n} ${n === '1' ? 'hora' : 'horas'}`)
+    .replace(/\b(\d+)\s+days?\b/gi, (m, n) => `${n} ${n === '1' ? 'día' : 'días'}`)
+    .replace(/\b(\d+)\s+rounds?\b/gi, (m, n) => `${n} ${n === '1' ? 'asalto' : 'asaltos'}`);
   return s;
 }
 function esRange(v) {
   let s = clean(v);
+  const SHAPES = { hemisphere: 'hemisferio', sphere: 'esfera', cube: 'cubo', cylinder: 'cilindro', cone: 'cono', line: 'línea' };
   s = s.replace(/^Self$/i, 'Personal').replace(/^Touch$/i, 'Toque').replace(/^Sight$/i, 'Vista')
     .replace(/^Unlimited$/i, 'Ilimitado').replace(/^Special$/i, 'Especial')
     .replace(/(\d+)\s+feet/i, '$1 ft.').replace(/(\d+)\s+foot/i, '$1 ft.')
-    .replace(/(\d+)\s+miles/i, '$1 millas').replace(/1\s+mile/i, '1 milla');
+    .replace(/(\d+)\s+miles/i, '$1 millas').replace(/1\s+mile/i, '1 milla')
+    // "Self (10-foot-radius hemisphere)" / "Self (60-foot cone)" / "Self (5-mile radius)"
+    .replace(/^Self\s*\(/i, 'Personal (')
+    .replace(/(\d+)-foot-radius (\w+)/gi, (m, n, shape) =>
+      `${SHAPES[shape.toLowerCase()] ?? shape} de ${n} ft. de radio`)
+    .replace(/(\d+)-foot (cone|line|cube)/gi, (m, n, shape) =>
+      `${SHAPES[shape.toLowerCase()] ?? shape} de ${n} ft.`)
+    .replace(/(\d+)-mile radius/gi, 'radio de $1 millas')
+    .replace(/(\d+)-foot radius/gi, 'radio de $1 ft.')
+    .replace(/\bwithin range\b/gi, 'dentro del alcance')
+    .replace(/\bspeech\b/gi, 'voz');
+  // Algunos originales traen el paréntesis de apertura sin cerrar.
+  if (s.startsWith('Personal (') && !s.endsWith(')')) s += ')';
   return s;
+}
+
+function esComponents(v) {
+  const s = clean(v);
+  const m = s.match(/^(.*?)\s*\((.*)\)\s*$/s);
+  if (!m) return s.replace(/\s*,\s*/g, ', ');
+  const base = m[1].replace(/\s*,\s*/g, ', ').replace(/,\s*$/, '');
+  const inner = m[2].trim();
+  const translated = SPELL_COMPONENTS_ES[inner];
+  if (!translated) REPORT.warnings.push(`componente material sin traducir: ${inner}`);
+  return `${base} (${translated ?? inner})`;
 }
 
 function parseB3(raw) {
@@ -643,20 +799,21 @@ function parseB3(raw) {
 
 // Mapea al tipo `Spell` de src/types (escuela/clases/tiempos en español).
 function toAppSpell(s, usedIds) {
+  // El id se calcula sobre el nombre inglés original (ver toAppMonster).
   let id = slugify(s.name) || 'spell';
   while (usedIds.has(id)) id += '-x';
   usedIds.add(id);
   const ritualTag = s.ritual ? ' (ritual)' : '';
   return {
     id,
-    name: s.name,
+    name: SPELL_TRANSLATIONS[s.name] ?? s.name,
     level: s.level,
     school: SPELL_SCHOOL_ES[s.school] || s.school,
     casting_time: esTiming(s.casting_time) + ritualTag,
     range: esRange(s.range),
-    components: s.components,
+    components: esComponents(s.components),
     duration: esTiming(s.duration),
-    description: s.description,
+    description: SPELL_DESC_ES[slugify(s.name)] ?? esDesc(s.description),
     classes: s.classes.map((c) => SPELL_CLASS_ES[c] || c),
   };
 }
