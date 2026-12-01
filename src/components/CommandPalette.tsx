@@ -49,14 +49,14 @@ const TAB_TARGETS: Array<Omit<PaletteTarget, 'key'>> = [
   { label: 'Inventario & Tesoro', hint: 'Objetos y botín del grupo', group: 'Secciones', icon: Backpack, tab: 'inventory' },
   { label: 'Bestiario', hint: 'Buscar monstruos', group: 'Secciones', icon: Skull, tab: 'monsters' },
   { label: 'NPCs', hint: 'Fichas y secretos', group: 'Secciones', icon: Users, tab: 'npcs' },
-  { label: 'Grimorio', hint: 'Hechizos', group: 'Secciones', icon: BookOpen, tab: 'spells' },
+  { label: 'Grimorio', hint: 'Conjuros', group: 'Secciones', icon: BookOpen, tab: 'spells' },
   { label: 'Grupo de jugadores', hint: 'CA, percepción pasiva y HP', group: 'Secciones', icon: UserCheck, tab: 'party' },
   { label: 'Generador de tesoros', hint: 'Botín al vuelo', group: 'Secciones', icon: Gift, tab: 'treasure' },
 ];
 
 /**
  * Paleta de comandos estilo Spotlight (Ctrl+K): busca entre secciones, notas,
- * monstruos, hechizos, NPCs, grupo y combatientes, y salta al resultado.
+ * monstruos, conjuros, NPCs, grupo y combatientes, y salta al resultado.
  */
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
@@ -227,7 +227,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               type="text"
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder="Saltar a una nota, monstruo, NPC, hechizo, objeto o sección…"
+              placeholder="Saltar a una nota, monstruo, NPC, conjuro, objeto o sección…"
               aria-label="Buscar en la campaña"
               className="flex-1 bg-transparent py-3.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
             />

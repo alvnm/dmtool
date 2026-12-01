@@ -42,7 +42,7 @@ export interface CampaignData {
   /** Bestiario completo (SRD + criaturas del DM); opcional en archivos viejos. */
   monsters?: Monster[];
   npcs: NPC[];
-  /** Grimorio completo (SRD + hechizos del DM); opcional en archivos viejos. */
+  /** Grimorio completo (SRD + conjuros del DM); opcional en archivos viejos. */
   spells?: Spell[];
   notes: DMNote[];
   /** Miembros del grupo (gestor de jugadores); puede no existir en archivos viejos. */
