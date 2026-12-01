@@ -1,0 +1,254 @@
+bloques sospechosos: 80
+patrones: {
+  'está-envenenado': 12,
+  'está-paralizado': 14,
+  'es-en': 4,
+  'vuelve-a': 23,
+  'a-tirada': 3,
+  'posesivo-s': 2,
+  'está-sordo': 7,
+  'está-ciego': 12,
+  'a-objeto': 5,
+  'a-efecto': 2,
+  'está-apresado': 1
+}
+
+### giant-spider actions[2] Mordedura => está-envenenado, está-paralizado 
+Ataque con arma cuerpo a cuerpo: +5 para acertar, alcance 5 ft., una criatura. Impacto: 7 (1d8 + 3) de daño perforante, y el objetivo debe hacer una tirada de salvación de Constitución CD 11; si falla, recibe 9 (2d8) de daño de veneno, y si tiene éxito, la mitad de ese daño. Si el daño de veneno reduce al objetivo a 0 puntos de golpe, el objetivo queda estable pero envenenado durante 1 hora, incluso después de recupe
+
+### giant-wasp actions[1] Aguijonazo => está-envenenado, está-paralizado 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., una criatura. Impacto: 5 (1d6 + 2) de daño perforante, y el objetivo debe hacer una tirada de salvación de Constitución CD 11; si falla, recibe 10 (3d6) de daño de veneno, y si tiene éxito, la mitad de ese daño. Si el daño de veneno reduce al objetivo a 0 puntos de golpe, el objetivo queda estable pero envenenado durante 1 hora, incluso después de recup
+
+### giant-wolf-spider actions[1] Mordedura => está-envenenado, está-paralizado 
+Ataque con arma cuerpo a cuerpo: +3 para acertar, alcance 5 ft., una criatura. Impacto: 4 (1d6 + 1) de daño perforante, y el objetivo debe hacer una tirada de salvación de Constitución CD 11; si falla, recibe 7 (2d6) de daño de veneno, y si tiene éxito, la mitad de ese daño. Si el daño de veneno reduce al objetivo a 0 puntos de golpe, el objetivo queda estable pero envenenado durante 1 hora, incluso después de recupe
+
+### lizardfolk-shaman actions[1] Mordedura => es-en, vuelve-a 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., un objetivo. Impacto: 5 (1d6 + 2) de daño perforante, o 7 (1d10 + 2) de daño perforante en cocodrilo forma. Si el hombre lagarto es en cocodrilo forma y el objetivo es a grande o más pequeño criatura, el objetivo está agarrado (escapar CD 12). Hasta este agarre termina, el objetivo está restringido, y el hombre lagarto no puede mordedura otro objetivo. 
+
+### phase-spider actions[1] Mordedura => está-envenenado, está-paralizado 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., una criatura. Impacto: 7 (1d10 + 2) de daño perforante, y el objetivo debe hacer una tirada de salvación de Constitución CD 11; si falla, recibe 18 (4d8) de daño de veneno, y si tiene éxito, la mitad de ese daño. Si el daño de veneno reduce al objetivo a 0 puntos de golpe, el objetivo queda estable pero envenenado durante 1 hora, incluso después de recu
+
+### adult-bronze-dragon actions[6] Cambiar de Forma => vuelve-a 
+El dragón se polimorfa mágicamente en un humanoide o bestia que tiene un valor de desafío no mayor que el suyo, o atrás en su verdadera forma. Vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de golpe, impacto dado, característica hablar, competencias, lege
+
+### adult-gold-dragon actions[6] Cambiar de Forma => vuelve-a 
+El dragón se polimorfa mágicamente en un humanoide o bestia que tiene un valor de desafío no mayor que el suyo, o atrás en su verdadera forma. Vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de golpe, impacto dado, característica hablar, competencias, lege
+
+### adult-silver-dragon actions[7] Cambiar de Forma => vuelve-a 
+El dragón se polimorfa mágicamente en un humanoide o bestia que tiene un valor de desafío no mayor que el suyo, o atrás en su verdadera forma. Vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de golpe, impacto dado, característica hablar, competencias, lege
+
+### ancient-brass-dragon actions[6] Cambiar de Forma => vuelve-a 
+El dragón se polimorfa mágicamente en un humanoide o bestia que tiene un valor de desafío no mayor que el suyo, o atrás en su verdadera forma. Vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de golpe, impacto dado, característica hablar, competencias, lege
+
+### ancient-bronze-dragon actions[6] Cambiar de Forma => vuelve-a 
+El dragón se polimorfa mágicamente en un humanoide o bestia que tiene un valor de desafío no mayor que el suyo, o atrás en su verdadera forma. Vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de golpe, impacto dado, característica hablar, competencias, lege
+
+### ancient-copper-dragon actions[6] Cambiar de Forma => vuelve-a 
+El dragón se polimorfa mágicamente en un humanoide o bestia que tiene un valor de desafío no mayor que el suyo, o atrás en su verdadera forma. Vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de golpe, impacto dado, característica hablar, competencias, lege
+
+### ancient-gold-dragon actions[6] Cambiar de Forma => vuelve-a 
+El dragón se polimorfa mágicamente en un humanoide o bestia que tiene un valor de desafío no mayor que el suyo, o atrás en su verdadera forma. Vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de golpe, impacto dado, característica hablar, competencias, lege
+
+### ancient-silver-dragon actions[6] Cambiar de Forma => vuelve-a 
+El dragón se polimorfa mágicamente en un humanoide o bestia que tiene un valor de desafío no mayor que el suyo, o atrás en su verdadera forma. Vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de golpe, impacto dado, característica hablar, competencias, lege
+
+### assassin traits[1] Evasión => a-tirada 
+Si el asesino es sometido a un efecto que permite lo hacer a tirada de salvación de Destreza recibir solo mitad daño, el asesino en su lugar recibe ningún daño si lo supera en la tirada de salvación, y solo mitad daño si lo falla.
+
+### banshee actions[1] Rostro Horripilante => posesivo-s 
+Cada criatura que no sea un no-muerto dentro de 60 pies del banshee que pueda verlo debe superar una tirada de salvación de Sabiduría con CD 13 o quedar asustada durante 1 minuto. Un objetivo asustado puede repetir la tirada de salvación al final de cada uno de sus turnos, con desventaja si la banshee está en línea de vista, y el efecto termina sobre ella si la supera. Si un objetivo's tirada de salvación tiene éxito
+
+### bat traits[0] Ecolocalización => está-sordo 
+El bat no puede usar su vista ciega mientras está sordo.
+
+### behir actions[4] Tragar => está-ciego 
+El behir hace uno mordeduras contra un Mediano o más pequeño objetivo es agarre. Si el ataque impacta, el objetivo es también tragado, y el agarre termina. Mientras tragado, el objetivo está ciego y restringido, tiene total cobertura contra ataques y otro efectos fuera del behir, y recibe 21 (6d6) de daño de ácido al inicio de cada del turnos del behir. Un behir puede tener solo una criatura tragado en un tiempo. Si 
+
+### behir actions[6] Tragar => está-ciego 
+El behir hace uno mordeduras contra un Mediano o más pequeño objetivo es agarre. Si el ataque impacta, el objetivo es también tragado, y el agarre termina. Mientras tragado, el objetivo está ciego y restringido, tiene total cobertura contra ataques y otro efectos fuera del behir, y recibe 21 (6d6) de daño de ácido al inicio de cada del turnos del behir. Un behir puede tener solo una criatura tragado en un tiempo. Si 
+
+### bone-devil actions[2] Aguijonazo => está-envenenado 
+Ataque con arma cuerpo a cuerpo: +8 para acertar, alcance 10 ft., un objetivo. Impacto: 13 (2d8 + 4) de daño perforante más 17 (5d6) de daño de veneno, y el objetivo debe superar una tirada de salvación de Constitución con CD 14 o está envenenado durante 1 minuto. El objetivo puede repetir la tirada de salvación al final de cada uno de sus turnos, y el efecto termina sobre ella si la supera .
+
+### carrion-crawler actions[1] Tentáculos => está-paralizado 
+Ataque con arma cuerpo a cuerpo: +8 para acertar, alcance 10 ft., una criatura. Impacto: 4 (1d4 + 2) de daño de veneno, y el objetivo debe superar una tirada de salvación de Constitución con CD 13 o quedar envenenado durante 1 minuto. Hasta este veneno termina, el objetivo está paralizado. El objetivo puede repetir la tirada de salvación al final de cada uno de sus turnos, terminando el veneno en sí mismo si la super
+
+### chuul actions[2] Tentáculos => está-paralizado 
+Uno criatura agarrado por el chuul debe superar una tirada de salvación de Constitución con CD 13 o quedar envenenado durante 1 minuto. Hasta este veneno termina, el objetivo está paralizado. El objetivo puede repetir la tirada de salvación al final de cada uno de sus turnos, y el efecto termina sobre ella si la supera.
+
+### chuul actions[3] Multiataque => está-paralizado 
+El chuul hace dos tenaza ataques. Si el chuul es agarre una criatura, el chuul puede también usa sus tentáculos una vez. Tenaza. Ataque con arma cuerpo a cuerpo: +6 para acertar, alcance 10 ft., un objetivo. Impacto: 11 (2d6 + 4) de daño contundente. El objetivo está agarrado (escapar CD 14) si es a grande o más pequeño criatura y el chuul no tienen dos otras criaturas agarrado. Tentáculos. Uno criatura agarrado por 
+
+### couatl actions[2] Cambiar de Forma => vuelve-a 
+El couatl se polimorfa mágicamente en un humanoide o bestia que tiene un valor de desafío igual a o menos que el suyo, o atrás en su verdadera forma. Vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (el la elección del couatl). En a nuevo forma, el couatl conserva su juego estadísticas y característica hablar, pero su AC, movimiento modos, 
+
+### couatl actions[3] Mordedura => vuelve-a 
+Ataque con arma cuerpo a cuerpo: +8 para acertar, alcance 5 ft., una criatura. Impacto: 8 (1d6 + 5) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 13 o quedar envenenado durante varias horas. Hasta este veneno termina, el objetivo está inconsciente. Otra criatura puede usar una acción sacudir el objetivo despierto. Constreñir. Ataque con arma cuerpo a cuerpo: +6 para ace
+
+### darkmantle traits[0] Ecolocalización => está-sordo 
+El darkmantle no puede usar su vista ciega mientras está sordo.
+
+### death-dog actions[1] Mordedura => está-envenenado 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., un objetivo. Impacto: 5 (1d6 + 2) de daño perforante. Si el objetivo es una criatura, debe superar una tirada de salvación de Constitución con CD 12 contra enfermedad o está envenenado hasta la enfermedad es curado. Cada 24 horas que pasar, la criatura debe repetir la tirada de salvación, reduciendo su punto de golpe máximo por 5 (1d10) si falla. Este r
+
+### deva actions[3] Cambiar de Forma => vuelve-a 
+El deva se polimorfa mágicamente en un humanoide o bestia que tiene un valor de desafío igual a o menos que el suyo, o atrás en su verdadera forma. Vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (el la elección del deva). En a nuevo forma, el deva conserva su juego estadísticas y característica hablar, pero su AC, movimiento modos, Fuerza
+
+### deva actions[4] Multiataque => vuelve-a 
+El deva hace dos cuerpo a cuerpo ataques. Maza. Ataque con arma cuerpo a cuerpo: +8 para acertar, alcance 5 ft., un objetivo. Impacto: 7 (1d6 + 4) de daño contundente más 18 (4d8) de daño radiante. Curación toque (3/día). El deva toca otra criatura. El objetivo mágicamente recupera 20 (4d8 + 2) puntos de golpe y es liberado de ninguna maldición, enfermedad, veneno, ceguera, o sordera. Cambio forma. El deva se polimor
+
+### doppelganger traits[0] Cambiaformas => vuelve-a 
+El doppelgänger puede usar su acción a polimorfar en a pequeño o Medium humanoide tiene visto, o atrás en su verdadera forma. Su estadísticas, otro que su tamaño, son el mismo en cada forma. Cualquier equipo es llevando o transportando no es transformado. Vuelve a su verdadera forma si muere.
+
+### dust-mephit traits[0] Estallido de Muerte => a-tirada 
+Cuando la mefita muere, explota en una explosión de polvo. Cada criatura dentro de 5 ft. de debe luego supera en a tirada de salvación de Constitución con CD 10 o quedar ciego durante 1 minuto. Una criatura ciega puede repetir la tirada de salvación en cada uno de sus turnos, y el efecto termina sobre ella si la supera.
+
+### dust-mephit traits[2] Estallido de Muerte => a-tirada 
+Cuando la mefita muere, explota en una explosión de polvo. Cada criatura dentro de 5 pies de debe luego supera en a tirada de salvación de Constitución con CD 10 o quedar ciego durante 1 minuto. Una criatura ciega puede repetir la tirada de salvación en cada uno de sus turnos, y el efecto termina sobre ella si la supera.
+
+### earth-elemental traits[1] Monstruo de Asedio => a-objeto 
+El elemental inflige el doble de daño a objetos y estructuras.
+
+### giant-bat traits[0] Ecolocalización => está-sordo 
+El bat no puede usar su vista ciega mientras está sordo.
+
+### giant-centipede actions[0] Mordedura => está-paralizado 
+Mordedura. Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., una criatura. Impacto: 4 (1d4 + 2) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 11 o recibe 10 (3d6) de daño de veneno. Si el veneno daño reduce el objetivo a 0 puntos de golpe, el objetivo es estable pero envenenado durante 1 hora, incluso después de recuperando puntos de golpe, y está paraliz
+
+### giant-centipede actions[1] Mordedura => está-paralizado 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., una criatura. Impacto: 4 (1d4 + 2) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 11 o recibe 10 (3d6) de daño de veneno. Si el veneno daño reduce el objetivo a 0 puntos de golpe, el objetivo es estable pero envenenado durante 1 hora, incluso después de recuperando puntos de golpe, y está paralizado mientra
+
+### giant-frog actions[1] Tragar => está-ciego 
+La rana hace uno mordeduras contra a pequeño o más pequeño objetivo es agarre. Si el ataque impacta, el objetivo es tragado, y el agarre termina. El tragado objetivo está ciego y restringido, tiene total cobertura contra ataques y otro efectos fuera de la rana, y recibe 5 (2d4) de daño de ácido al inicio de cada del turnos de la rana. La rana puede tener solo un objetivo tragado en un tiempo. Si la rana muere, a trag
+
+### giant-frog actions[2] Tragar => está-ciego 
+La rana hace uno mordeduras contra a pequeño o más pequeño objetivo es agarre. Si el ataque impacta, el objetivo es tragado, y el agarre termina. El tragado objetivo está ciego y restringido, tiene total cobertura contra ataques y otro efectos fuera de la rana, y recibe 5 (2d4) de daño de ácido al inicio de cada del turnos de la rana. La rana puede tener solo un objetivo tragado en un tiempo. Si la rana muere, a trag
+
+### giant-spider actions[0] Mordedura => está-paralizado 
+Ataque con arma cuerpo a cuerpo: +5 para acertar, alcance 5 ft., una criatura. Impacto: 7 (1d8 + 3) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 11, recibiendo 9 (2d8) de daño de veneno si falla la tirada, o la mitad de ese daño si la supera. Si el veneno daño reduce el objetivo a 0 puntos de golpe, el objetivo es estable pero envenenado durante 1 hora, incluso después
+
+### giant-toad actions[1] Tragar => está-ciego 
+El sapo hace uno mordeduras contra un Mediano o más pequeño objetivo es agarre. Si el ataque impacta, el objetivo es tragado, y el agarre termina. El tragado objetivo está ciego y restringido, tiene total cobertura contra ataques y otro efectos fuera del sapo, y recibe 10 (3d6) de daño de ácido al inicio de cada del turnos del sapo. El sapo puede tener solo un objetivo tragado en un tiempo. Si el sapo muere, a tragad
+
+### giant-toad actions[2] Mordedura => está-ciego 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., un objetivo. Impacto: 7 (1d10 + 2) de daño perforante más 5 (1d10) de daño de veneno, y el objetivo está agarrado (escapar CD 13). Hasta este agarre termina, el objetivo está restringido, y el sapo no puede mordedura otro objetivo. Tragar. El sapo hace uno mordeduras contra un Mediano o más pequeño objetivo es agarre. Si el ataque impacta, el objetivo e
+
+### giant-wasp actions[0] Aguijonazo => está-paralizado 
+Aguijón. Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., una criatura. Impacto: 5 (1d6 + 2) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 11, recibiendo 10 (3d6) de daño de veneno si falla la tirada, o la mitad de ese daño si la supera. Si el veneno daño reduce el objetivo a 0 puntos de golpe, el objetivo es estable pero envenenado durante 1 hora, inclu
+
+### giant-wolf-spider actions[0] Mordedura => está-paralizado 
+Ataque con arma: +3 para acertar, alcance 5 ft., una criatura. Impacto: 4 (1d6 + 1) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 11, recibiendo 7 (2d6) de daño de veneno si falla la tirada, o la mitad de ese daño si la supera. Si el veneno daño reduce el objetivo a 0 puntos de golpe, el objetivo es estable pero envenenado durante 1 hora, incluso después de recuperando 
+
+### grell actions[1] Tentáculos => está-paralizado 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 10 ft., una criatura. Impacto: 7 (1d10 + 2) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 11 o quedar envenenado durante 1 minuto. El objetivo envenenado está paralizado, y puede repetir la tirada de salvación al final de cada uno de sus turnos, terminando el efecto si la supera. El objetivo es también agarrado (
+
+### grimlock traits[0] Sentidos Ciegos => está-sordo 
+El grimlock no puede usar su vista ciega mientras está sordo y incapaz oler.
+
+### hook-horror traits[0] Ecolocalización => está-sordo 
+El gancho horror no puede usar su vista ciega mientras está sordo.
+
+### killer-whale traits[0] Ecolocalización => está-sordo 
+La ballena no puede usar su vista ciega mientras está sordo.
+
+### kraken traits[2] Monstruo de Asedio => a-objeto 
+El kraken inflige el doble de daño a objetos y estructuras.
+
+### kraken actions[1] Mordedura => está-ciego 
+Ataque con arma cuerpo a cuerpo: +7 para acertar, alcance 5 ft., un objetivo. Impacto: 23 (3d8 + 10) de daño perforante. Si el objetivo es a grande o más pequeño criatura agarrado por el kraken, que criatura es tragado, y el agarre termina. Mientras tragado, la criatura está ciego y restringido, tiene total cobertura contra ataques y otro efectos fuera del kraken, y recibe 42 (12d6) de daño de ácido al inicio de cada
+
+### kraken actions[5] Mordedura => está-ciego 
+Ataque con arma cuerpo a cuerpo: +17 para acertar, alcance 5 ft., un objetivo. Impacto: 23 (3d8 + 10) de daño perforante. Si el objetivo es a grande o más pequeño criatura agarrado por el kraken, que criatura es tragado, y el agarre termina. Mientras tragado, la criatura está ciego y restringido, tiene total cobertura contra ataques y otro efectos fuera del kraken, y recibe 42 (12d6) de daño de ácido al inicio de cad
+
+### lizardfolk-shaman actions[3] Cambiar de Forma (Recarga tras un descanso corto o largo) => vuelve-a 
+El hombre lagarto se polimorfa mágicamente en un cocodrilo, restante en que forma durante hasta 1 hora. Puede vuelve a su verdadera forma como acción adicional. Su estadísticas, otro que su tamaño, son el mismo en cada forma. Cualquier equipo es llevando o transportando no es transformado. Vuelve a su verdadera forma si muere.
+
+### mimic traits[0] Cambiaformas => vuelve-a 
+El mímico puede usar su acción a polimorfar en un objeto o atrás en su verdadero, amorfo forma. Su estadísticas son el mismo en cada forma. Cualquier equipo es llevando o transportando isn 't transformado. Vuelve a su verdadera forma si muere.
+
+### mimic actions[0] Pseudópodo => es-en 
+Ataque con arma cuerpo a cuerpo: +5 para acertar, alcance 5 ft., un objetivo. Impacto: 7 (1d8 + 3) de daño contundente. Si el mímico es en objeto forma, el objetivo es sometido a su Adhesive rasgo.
+
+### mule traits[0] Bestia de Carga => a-efecto 
+La mula se considera un animal Grande a efectos de determinar su capacidad de carga.
+
+### night-hag actions[1] Cambiar de Forma => vuelve-a 
+El hag se polimorfa mágicamente en a pequeño o Medium hembra humanoide, o atrás en su verdadera forma. Su estadísticas son el mismo en cada forma. Cualquier equipo ella es llevando o transportando no es transformado. Ella vuelve a su verdadera forma si ella muere.
+
+### otyugh actions[1] Mordedura => está-envenenado 
+Ataque con arma cuerpo a cuerpo: +6 para acertar, alcance 5 ft., un objetivo. Impacto: 12 (2d8 + 3) de daño perforante. Si el objetivo es una criatura, debe superar una tirada de salvación de Constitución con CD 15 contra enfermedad o está envenenado hasta la enfermedad es curado. Cada 24 horas que pasar, el objetivo debe repetir la tirada de salvación, reduciendo su punto de golpe máximo por 5 (1d10) si falla. La en
+
+### phase-spider actions[0] Mordedura => está-paralizado 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., una criatura. Impacto: 7 (1d10 + 2) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 11, recibiendo 18 (4d8) de daño de veneno si falla la tirada, o la mitad de ese daño si la supera. Si el veneno daño reduce el objetivo a 0 puntos de golpe, el objetivo es estable pero envenenado durante 1 hora, incluso despu
+
+### pit-fiend actions[1] Mordedura => está-envenenado 
+Ataque con arma cuerpo a cuerpo: +14 para acertar, alcance 5 ft., un objetivo. Impacto: 22 (4d6 + 8) de daño perforante. El objetivo debe superar una tirada de salvación de Constitución con CD 21 o está envenenado. Mientras envenenado en este way, el objetivo no puede recuperar puntos de golpe, y recibe 21 (6d6) de daño de veneno al inicio de cada uno de sus turnos. El objetivo envenenado puede repetir la tirada de s
+
+### pseudodragon actions[1] Aguijonazo => está-envenenado 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., una criatura. Impacto: 4 (1d4 + 2) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 11 o está envenenado durante 1 hora. Si la tirada de salvación falla por 5 o más, el objetivo cae inconsciente durante el mismo duración, o hasta recibe daño o otra criatura usa una acción sacudir lo despierto.
+
+### purple-worm actions[1] Mordedura => está-ciego 
+Ataque con arma cuerpo a cuerpo: +9 para acertar, alcance 10 ft., un objetivo. Impacto: 22 (3d8 + 9) de daño perforante. Si el objetivo es a grande o más pequeño criatura, debe superar una tirada de salvación de Destreza con CD 19 o ser tragado por el gusano. A tragado criatura está ciego y restringido, tiene total cobertura contra ataques y otro efectos fuera del gusano, y recibe 21 (6d6) de daño de ácido al inicio 
+
+### quasit actions[0] Garra (mordedura en forma de bestia) => está-envenenado 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft. ., un objetivo. Impacto: 5 (1d4 + 3) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 10 o recibe 5 (2d4) de daño de veneno y está envenenado durante 1 minuto. El objetivo puede repetir la tirada de salvación al final de cada uno de sus turnos, y el efecto termina sobre ella si la supera.
+
+### quasit actions[3] Garras (mordedura en forma de bestia) => está-envenenado 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., un objetivo. Impacto: 5 (1d4 + 3) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 10 o recibe 5 (2d4) de daño de veneno y está envenenado durante 1 minuto. El objetivo puede repetir la tirada de salvación al final de cada uno de sus turnos, y el efecto termina sobre ella si la supera.
+
+### remorhaz actions[1] Tragar => está-ciego 
+El remorhaz hace uno mordeduras contra un Mediano o más pequeño criatura es agarre. Si el ataque impacta, que criatura recibe el daño de mordedura y es tragado, y el agarre termina. Mientras tragado, la criatura está ciego y restringido, tiene total cobertura contra ataques y otro efectos fuera del remorhaz, y recibe 21 (6d6) de daño de ácido al inicio de cada del turnos del remorhaz. Si el remorhaz recibe 30 de daño
+
+### revenant traits[2] Inmunidad a la Conversión => a-efecto 
+El revenante es inmune a efectos que turno no-muerto.
+
+### rug-of-smothering actions[0] Asfixiar => está-apresado 
+Ataque con arma cuerpo a cuerpo: +5 para acertar, alcance 5 ft., una criatura Mediana o más pequeña. Impacto: la criatura queda agarrada (CD 13 para escapar). Hasta que termina este agarre, el objetivo está apresado, cegado y en riesgo de asfixiarse, y la alfombra no puede asfixiar a otro objetivo. Además, al inicio de cada uno de los turnos del objetivo, este recibe 10 (2d6 + 3) de daño contundente.
+
+### shadow actions[0] Drenaje de Fuerza => posesivo-s 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., una criatura. Impacto: 9 (2d6 + 2) de daño necrótico, y el objetivo's Fuerza tirada es reducido por 1d4. El objetivo muere si este reduce su Fuerza a 0. De lo contrario, la reducción dura hasta que el objetivo termine un descanso corto o largo. Si un humanoide no malvado muere de este ataque, una nueva sombra se alza del cadáver 1d4 horas más tarde.
+
+### shambling-mound actions[2] Envolver => está-ciego 
+El montículo andante envuelve un Mediano o más pequeño criatura agarrado por lo. El envuelto objetivo está ciego, restringido, y incapaz respirar, y debe superar una tirada de salvación de Constitución con CD 14 al inicio de cada del los turnos del montículo o recibe 13 (2d8 + 4) de daño contundente. Si el montículo se mueve, el envuelto objetivo se mueve con él. El montículo puede tener solo una criatura envuelto en
+
+### sprite actions[1] Arco Corto => está-envenenado 
+Ataque con arma a distancia: +6 para acertar, alcance 40/160 ft., un objetivo. Impacto: 1 de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 10 o está envenenado durante 1 minuto. Si su tirada de salvación resultado es 5 o menor, el objetivo envenenado cae inconsciente durante el mismo duración, o hasta recibe daño o otra criatura recibe una acción sacudir lo despierto.
+
+### succubus-incubus traits[1] Cambiaformas => vuelve-a 
+La diablura puede usar su acción a polimorfar en a pequeño o Medium humanoide, o atrás en su verdadera forma. Sin alas, la diablura pierde su volando velocidad. Otro que su tamaño y velocidad, sus estadísticas son el mismo en cada forma. Cualquier equipo es llevando o transportando no es transformado. Vuelve a su verdadera forma si muere.
+
+### swarm-of-bats traits[0] Ecolocalización => está-sordo 
+El enjambre no puede usar su vista ciega mientras está sordo.
+
+### tarrasque traits[3] Monstruo de Asedio => a-objeto 
+El tarrasque inflige el doble de daño a objetos y estructuras.
+
+### tarrasque traits[4] Resistencia Legendaria (3/día) => a-objeto 
+Si el tarrasque falla una tirada de salvación, puede elegir tener éxito en su lugar.  **Resistencia Mágica.** El tarrasque tiene ventaja en las tiradas de salvación contra conjuros y otros efectos mágicos.  **Caparazón Reflectante.** Siempre que el tarrasque sea objetivo de un conjuro de proyectil mágico, de un conjuro de línea o de un conjuro que requiera una tirada de ataque a distancia, tira un d6. Con un 1 a 5, e
+
+### tarrasque actions[6] Tragar => está-ciego 
+El tarrasque hace uno mordeduras contra a grande o más pequeño criatura es agarre. Si el ataque impacta, el objetivo recibe el daño de mordedura, el objetivo es tragado, y el agarre termina. Mientras tragado, la criatura está ciego y restringido, tiene total cobertura contra ataques y otro efectos fuera del tarrasque, y recibe 56 (16d6) de daño de ácido al inicio de cada del turnos del tarrasque. Si el tarrasque reci
+
+### treant traits[1] Monstruo de Asedio => a-objeto 
+El treant inflige el doble de daño a objetos y estructuras.
+
+### vampire traits[3] Regeneración => es-en 
+El vampiro recupera 20 puntos de golpe al inicio de su turno si tiene al menos 1 punto de golpe y no es en luz solar o corriendo agua. Si el vampiro recibe radiante daño o daño de sagrado agua, este rasgo no función en el comienza del el siguiente turno del vampiro.
+
+### vampire-spawn traits[0] Regeneración => es-en 
+El vampiro recupera 10 puntos de golpe al inicio de su turno si tiene al menos 1 punto de golpe y no es en luz solar o corriendo agua. Si el vampiro recibe radiante daño o daño de sagrado agua, este rasgo no función en el comienza del el siguiente turno del vampiro.
+
+### werebear traits[0] Cambiaformas => vuelve-a 
+El hombre oso puede usar su acción a polimorfar en a grande oso-humanoide híbrido o en a grande oso, o atrás en su verdadera forma, que es humanoide. Su estadísticas, otro que su tamaño y AC, son el mismo en cada forma. Cualquier equipo es llevando o transportando no es transformado. Vuelve a su verdadera forma si muere.
+
+### wereboar traits[0] Cambiaformas => vuelve-a 
+El hombre jabalí puede usar su acción a polimorfar en a boar-humanoide híbrido o en un jabalí, o atrás en su verdadera forma, que es humanoide. Su estadísticas, otro que su AC, son el mismo en cada forma. Cualquier equipo es llevando o transportando no es transformado. Vuelve a su verdadera forma si muere.
+
+### wererat traits[0] Cambiaformas => vuelve-a 
+El hombre rata puede usar su acción a polimorfar en a rat-humanoide híbrido o en un gigante rat, o atrás en su verdadera forma, que es humanoide. Su estadísticas, otro que su tamaño, son el mismo en cada forma. Cualquier equipo es llevando o transportando no es transformado. Vuelve a su verdadera forma si muere.
+
+### weretiger traits[0] Cambiaformas => vuelve-a 
+El hombre tigre puede usar su acción a polimorfar en a tiger-humanoide híbrido o en un tigre, o atrás en su verdadera forma, que es humanoide. Su estadísticas, otro que su tamaño, son el mismo en cada forma. Cualquier equipo es llevando o transportando no es transformado. Vuelve a su verdadera forma si muere.
+
+### werewolf traits[0] Cambiaformas => vuelve-a 
+El hombre lobo puede usar su acción a polimorfar en a wolf-humanoide híbrido o en un lobo, o atrás en su verdadera forma, que es humanoide. Su estadísticas, otro que su AC, son el mismo en cada forma. Cualquier equipo es llevando o transportando no es transformado. Vuelve a su verdadera forma si muere.

@@ -1,0 +1,268 @@
+bloques sospechosos: 307
+patrones: {
+  'es-dentro': 68,
+  'está-asustado': 31,
+  'posesivo-s': 147,
+  'que-es': 25,
+  'a-tirada': 25,
+  'está-paralizado': 15,
+  'está-sordo': 1,
+  'mágicamente-polimorfa': 14,
+  'vuelve-a': 23,
+  'a-estallido': 4,
+  'lo-explota': 6,
+  'el-espada': 1,
+  'a-ataque': 28,
+  'arriba-a': 39,
+  'a-mitad': 3,
+  'los-ataques': 19,
+  'está-envenenado': 12,
+  'mágicamente-turnos': 2,
+  'turnos-invisible': 2,
+  'es-en': 11,
+  'está-ciego': 12,
+  'a-efecto': 3,
+  'a-objeto': 5,
+  ordinario: 3,
+  'está-apresado': 1
+}
+
+### adult-black-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 16 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### adult-blue-dracolich actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dracoliche que es dentro de 120 pies del dracoliche y consciente de él debe superar una tirada de salvación de Sabiduría con CD 18 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la c
+
+### adult-blue-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 ft. del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 17 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura e
+
+### adult-blue-dragon actions[6] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 17 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### adult-brass-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 16 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### adult-bronze-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 17 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### adult-copper-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 16 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### adult-gold-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 21 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### adult-green-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 16 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### adult-red-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 ft. del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 19 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura e
+
+### adult-red-dragon actions[7] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 19 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### adult-silver-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 18 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### adult-silver-dragon actions[6] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 18 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### adult-white-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 ft. del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 14 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura e
+
+### adult-white-dragon actions[6] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 14 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### ancient-black-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 19 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### ancient-blue-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 20 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### ancient-brass-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 18 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### ancient-bronze-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 20 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### ancient-copper-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 19 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### ancient-gold-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 24 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### ancient-green-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 19 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### ancient-red-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 21 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### ancient-silver-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 21 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### ancient-white-dragon actions[4] Presencia Aterradora => es-dentro, está-asustado, posesivo-s, que-es 
+Cada criatura de la elección del dragón que es dentro de 120 pies del dragón y consciente de él debe superar una tirada de salvación de Sabiduría con CD 16 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es exitoso o el efecto termina durante lo, la criatura 
+
+### androsphinx actions[5] Segundo Rugido => a-tirada, está-paralizado, está-sordo 
+Cada criatura que falla a tirada de salvación de Sabiduría con CD 18 está sordo y asustado durante 1 minuto. una criatura asustada está paralizado y puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera.
+
+### couatl actions[2] Cambiar de Forma => mágicamente-polimorfa, posesivo-s, vuelve-a 
+El couatl mágicamente polimorfa en un humanoide o bestia que tiene un desafío valoración igual a o menos que el suyo, o atrás en su verdadera forma. vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (el couatl's elección). En a nuevo forma, el couatl conserva su juego estadísticas y característica hablar, pero su AC, movimiento modos, Streng
+
+### couatl actions[3] Mordedura => mágicamente-polimorfa, posesivo-s, vuelve-a 
+Ataque con arma cuerpo a cuerpo +8 para acertar, alcance 5 ft., una criatura. Impacto: 8 (1d6 + 5) de daño perforante, y el objetivo debe superar una tirada de salvación de Constitución con CD 13 o quedar envenenado durante varias horas. Hasta este veneno termina, el objetivo está inconsciente. Otra criatura puede usar una acción sacudir el objetivo despierto. constreñir. Ataque con arma cuerpo a cuerpo +6 para acert
+
+### deva actions[3] Cambiar de Forma => mágicamente-polimorfa, posesivo-s, vuelve-a 
+El deva mágicamente polimorfa en un humanoide o bestia que tiene un desafío valoración igual a o menos que el suyo, o atrás en su verdadera forma. vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (el deva's elección). En a nuevo forma, el deva conserva su juego estadísticas y característica hablar, pero su AC, movimiento modos, Strength, De
+
+### deva actions[4] Multiataque => mágicamente-polimorfa, posesivo-s, vuelve-a 
+El deva hace dos cuerpo a cuerpo ataques. Maza. Ataque con arma cuerpo a cuerpo +8 para acertar, alcance 5 ft., un objetivo. Impacto: 7 (1d6 + 4) de daño contundente más 18 (4d8) de daño radiante. curación toque (3/día). El deva toca otra criatura. El objetivo mágicamente recupera 20 (4d8 + 2) puntos de vida y es liberado de ninguna maldición, enfermedad, veneno, ceguera, o sordera. cambio forma. El deva mágicamente 
+
+### dust-mephit traits[0] Estallido de Muerte => a-estallido, lo-explota, a-tirada 
+Cuando la mefita muere, lo explota en a estallido de polvo. Cada criatura dentro de 5 ft. de debe luego supera en a tirada de salvación de Constitución con CD 10 o quedar ciego durante 1 minuto. una criatura ciega puede repetir el tirada de salvación en cada uno de sus turnos, terminando el efecto en sí mismo si la supera.
+
+### dust-mephit traits[2] Estallido de Muerte => a-estallido, lo-explota, a-tirada 
+Cuando la mefita muere, lo explota en a estallido de polvo. Cada criatura dentro de 5 pies de debe luego supera en a tirada de salvación de Constitución con CD 10 o quedar ciego durante 1 minuto. una criatura ciega puede repetir el tirada de salvación en cada uno de sus turnos, terminando el efecto en sí mismo si la supera.
+
+### flying-sword traits[0] Susceptibilidad Antimagia => a-tirada, el-espada, posesivo-s 
+El espada es incapacitado mientras en el área de un campo antimagia. Si apuntado por disipar magia, el espada debe superar en a tirada de salvación de Constitución contra el caster's conjuro tirada de salvación DC o cae inconsciente durante 1 minuto.
+
+### giant-hyena traits[0] Furia Destructiva => a-ataque, arriba-a, a-mitad 
+Cuando la hiena reduce una criatura a 0 puntos de vida con a ataque cuerpo a cuerpo en su turno, la hiena puede recibir una bonificación acción mover arriba a mitad su velocidad y hace a mordedura ataque.
+
+### gnoll traits[0] Furia Destructiva => a-ataque, arriba-a, a-mitad 
+Cuando el gnoll reduce una criatura a 0 puntos de vida con a ataque cuerpo a cuerpo en su turno, el gnoll puede recibir una bonificación acción mover arriba a mitad su velocidad y hace a mordedura ataque.
+
+### gnoll-pack-lord traits[0] Furia Destructiva => a-ataque, arriba-a, a-mitad 
+Cuando el gnoll reduce una criatura a 0 puntos de vida con a ataque cuerpo a cuerpo en su turno, el gnoll puede recibir una bonificación acción mover arriba a mitad su velocidad y hace a mordedura ataque.
+
+### lizardfolk-shaman actions[3] Cambiar de Forma (Recarga tras un descanso corto o largo) => mágicamente-polimorfa, arriba-a, vuelve-a 
+El hombre lagarto mágicamente polimorfa en un cocodrilo, restante en que forma durante arriba a 1 hora. puede vuelve a su verdadera forma como acción adicional. Su estadísticas, otro que su tamaño, son el mismo en cada forma. Cualquier equipo es llevando o transportando no es transformado. vuelve a su verdadera forma si muere.
+
+### tarrasque actions[5] Presencia Aterradora => es-dentro, está-asustado, posesivo-s 
+Cada criatura de la elección del tarrasque dentro de 120 pies de él y consciente de él debe superar una tirada de salvación de Sabiduría con CD 17 o está asustado durante 1 minuto. Una criatura puede repetir el tirada de salvación al final de cada uno de sus turnos, con desventaja si el tarrasque es dentro de línea de vista, terminando el efecto en sí mismo si la supera. Si una de la criatura tirada de salvación es e
+
+### adult-bronze-dragon actions[6] Cambiar de Forma => mágicamente-polimorfa, vuelve-a 
+El dragón mágicamente polimorfa en un humanoide o bestia que tiene un desafío valoración no mayor que el suyo, o atrás en su verdadera forma. vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de vida, impacto dado, característica hablar, competencias, legend
+
+### adult-gold-dragon actions[6] Cambiar de Forma => mágicamente-polimorfa, vuelve-a 
+El dragón mágicamente polimorfa en un humanoide o bestia que tiene un desafío valoración no mayor que el suyo, o atrás en su verdadera forma. vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de vida, impacto dado, característica hablar, competencias, legend
+
+### adult-silver-dragon actions[7] Cambiar de Forma => mágicamente-polimorfa, vuelve-a 
+El dragón mágicamente polimorfa en un humanoide o bestia que tiene un desafío valoración no mayor que el suyo, o atrás en su verdadera forma. vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de vida, impacto dado, característica hablar, competencias, legend
+
+### ancient-brass-dragon actions[6] Cambiar de Forma => mágicamente-polimorfa, vuelve-a 
+El dragón mágicamente polimorfa en un humanoide o bestia que tiene un desafío valoración no mayor que el suyo, o atrás en su verdadera forma. vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de vida, impacto dado, característica hablar, competencias, legend
+
+### ancient-bronze-dragon actions[6] Cambiar de Forma => mágicamente-polimorfa, vuelve-a 
+El dragón mágicamente polimorfa en un humanoide o bestia que tiene un desafío valoración no mayor que el suyo, o atrás en su verdadera forma. vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de vida, impacto dado, característica hablar, competencias, legend
+
+### ancient-copper-dragon actions[6] Cambiar de Forma => mágicamente-polimorfa, vuelve-a 
+El dragón mágicamente polimorfa en un humanoide o bestia que tiene un desafío valoración no mayor que el suyo, o atrás en su verdadera forma. vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de vida, impacto dado, característica hablar, competencias, legend
+
+### ancient-gold-dragon actions[6] Cambiar de Forma => mágicamente-polimorfa, vuelve-a 
+El dragón mágicamente polimorfa en un humanoide o bestia que tiene un desafío valoración no mayor que el suyo, o atrás en su verdadera forma. vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de vida, impacto dado, característica hablar, competencias, legend
+
+### ancient-silver-dragon actions[6] Cambiar de Forma => mágicamente-polimorfa, vuelve-a 
+El dragón mágicamente polimorfa en un humanoide o bestia que tiene un desafío valoración no mayor que el suyo, o atrás en su verdadera forma. vuelve a su verdadera forma si muere. Cualquier equipo es llevando o transportando es absorbido o soportado por el nuevo forma (la elección del dragón). En a nuevo forma, el dragón conserva su alineación, puntos de vida, impacto dado, característica hablar, competencias, legend
+
+### androsphinx traits[1] Armas Mágicas => posesivo-s, los-ataques 
+El esfinge's los ataques con arma son mágicos.
+
+### androsphinx actions[4] Primer Rugido => a-tirada, está-asustado 
+Cada criatura que falla a tirada de salvación de Sabiduría con CD 18 está asustado durante 1 minuto. una criatura asustada puede repetir el tirada de salvación al final de cada uno de sus turnos, terminando el efecto en sí mismo si la supera.
+
+### animated-armor traits[0] Susceptibilidad Antimagia => a-tirada, posesivo-s 
+La armadura es incapacitado mientras en el área de un campo antimagia. Si apuntado por disipar magia, la armadura debe superar en a tirada de salvación de Constitución contra el caster's conjuro tirada de salvación DC o cae inconsciente durante 1 minuto.
+
+### baboon traits[0] Tácticas de Manada => es-dentro, posesivo-s 
+El babuino tiene ventaja en un tirada de ataque contra una criatura si al menos uno del babuino's aliados es dentro de 5 ft. de la criatura y el aliado no es incapacitado.
+
+### baboon traits[1] Tácticas de Manada => es-dentro, posesivo-s 
+El babuino tiene ventaja en un tirada de ataque contra una criatura si al menos uno del babuino's aliados es dentro de 5 pies de la criatura y el aliado no es incapacitado.
+
+### balor traits[3] Armas Mágicas => posesivo-s, los-ataques 
+El balor's los ataques con arma son mágicos.
+
+### banshee actions[1] Rostro Horripilante => es-dentro, posesivo-s 
+Cada non-no-muerto criatura dentro de 60 pies del banshee que puede ver su debe superar una tirada de salvación de Sabiduría con CD 13 o quedar asustado durante 1 minuto. un objetivo asustado puede repetir el tirada de salvación al final de cada uno de sus turnos, con desventaja si el banshee es dentro de línea de vista, terminando el efecto en sí mismo si la supera. Si un objetivo's tirada de salvación es exitoso o 
+
+### barlgura traits[2] Salto en Carrera => arriba-a, posesivo-s 
+El barlgura's largo saltar es arriba a 40 pies y su alto saltar es arriba a 20 pies cuando tiene a corriendo comienza.
+
+### blood-hawk traits[1] Tácticas de Manada => es-dentro, posesivo-s 
+El halcón tiene ventaja en un tirada de ataque contra una criatura si al menos uno del halcón's aliados es dentro de 5 ft. de la criatura y el aliado no es incapacitado.
+
+### blood-hawk traits[2] Tácticas de Manada => es-dentro, posesivo-s 
+El halcón tiene ventaja en un tirada de ataque contra una criatura si al menos uno del halcón's aliados es dentro de 5 pies de la criatura y el aliado no es incapacitado.
+
+### bulette traits[0] Salto sin Carrera => arriba-a, posesivo-s 
+El bulette's largo saltar es arriba a 30 ft. y su alto saltar es arriba a 15 ft., con o sin a corriendo comienza.
+
+### bullywug traits[3] Salto sin Carrera => arriba-a, posesivo-s 
+El bullywug's largo saltar es arriba a 20 pies y su alto saltar es arriba a 10 pies, con o sin a corriendo comienza.
+
+### clay-golem traits[4] Armas Mágicas => posesivo-s, los-ataques 
+El gólem's los ataques con arma son mágicos.
+
+### cloaker actions[3] Gemido => está-asustado, posesivo-s 
+Cada criatura dentro de 60 pies del encubridor que puede oír su gemido y que no es una aberración debe superar una tirada de salvación de Sabiduría con CD 13 o está asustado hasta el termina del encubridor's siguiente turno. Si una de la criatura tirada de salvación es exitoso, la criatura es inmune al encubridor's gemido durante el siguiente 24 horas.
+
+### couatl traits[1] Armas Mágicas => posesivo-s, los-ataques 
+El couatl's los ataques con arma son mágicos.
+
+### deva traits[0] Armas Angélicas => posesivo-s, los-ataques 
+El deva's los ataques con arma son mágicos. Cuando el deva impacta con ningún arma, el arma inflige un adicional 4d8 de daño radiante (incluido en el ataque).
+
+### dire-wolf traits[1] Tácticas de Manada => es-dentro, posesivo-s 
+El lobo tiene ventaja en un tirada de ataque contra una criatura si al menos uno del lobo's aliados es dentro de 5 ft. de la criatura y el aliado no es incapacitado.
+
+### dire-wolf traits[2] Tácticas de Manada => es-dentro, posesivo-s 
+El lobo tiene ventaja en un tirada de ataque contra una criatura si al menos uno del lobo's aliados es dentro de 5 pies de la criatura y el aliado no es incapacitado.
+
+### erinyes traits[0] Armas Infiernales => posesivo-s, los-ataques 
+El erinia's los ataques con arma son mágicos y infligir un adicional 13 (3d8) de daño de veneno en un golpe (incluido en el ataques).
+
+### flesh-golem traits[5] Armas Mágicas => posesivo-s, los-ataques 
+El gólem's los ataques con arma son mágicos.
+
+### frog traits[1] Salto sin Carrera => arriba-a, posesivo-s 
+La rana's largo saltar es arriba a 10 ft. y su alto saltar es arriba a 5 ft., con o sin a corriendo comienza.
+
+### frog traits[2] Salto sin Carrera => arriba-a, posesivo-s 
+La rana's largo saltar es arriba a 10 pies y su alto saltar es arriba a 5 pies, con o sin a corriendo comienza.
+
+### gelatinous-cube traits[0] Cubo de Limo => arriba-a, posesivo-s 
+El cubo recibe arriba su entero espacio. Otro criaturas puede entrar el espacio, pero una criatura que hace comoí es sometido al cubo's envolver y tiene desventaja en el tirada de salvación. criaturas dentro del cubo puede ser visto pero tienen total cobertura. Una criatura dentro de 5 pies del cubo puede recibir una acción tirar una criatura o objeto fuera del cubo. haciendo comoí requiere a exitoso CD 12 Strength c
+
+### giant-frog traits[1] Salto sin Carrera => arriba-a, posesivo-s 
+La rana's largo saltar es arriba a 20 ft. y su alto saltar es arriba a 10 ft., con o sin a corriendo comienza.
+
+### giant-frog traits[2] Anfibio => arriba-a, posesivo-s 
+La rana puede respirar aire y agua. Salto sin Carrera. La rana's largo saltar es arriba a 20 pies y su alto saltar es arriba a 10 pies, con o sin a corriendo comienza.
+
+### giant-rat traits[1] Tácticas de Manada => es-dentro, posesivo-s 
+La rata tiene ventaja en un tirada de ataque contra una criatura si al menos uno de la rata's aliados es dentro de 5 ft. de la criatura y el aliado no es incapacitado.
+
+### giant-rat traits[2] Tácticas de Manada => es-dentro, posesivo-s 
+La rata tiene ventaja en un tirada de ataque contra una criatura si al menos uno de la rata's aliados es dentro de 5 pies de la criatura y el aliado no es incapacitado.
+
+### giant-rat-diseased traits[1] Tácticas de Manada => es-dentro, posesivo-s 
+La rata tiene ventaja en un tirada de ataque contra una criatura si al menos uno de la rata's aliados es dentro de 5 pies de la criatura y el aliado no es incapacitado.
+
+### giant-spider actions[2] Mordedura => está-envenenado, está-paralizado 
+Ataque con arma cuerpo a cuerpo: +5 para acertar, alcance 5 ft., una criatura. Impacto: 7 (1d8 + 3) de daño perforante, y el objetivo debe hacer una tirada de salvación de Constitución CD 11; si falla, recibe 9 (2d8) de daño de veneno, y si tiene éxito, la mitad de ese daño. Si el daño de veneno reduce al objetivo a 0 puntos de golpe, el objetivo queda estable pero envenenado durante 1 hora, incluso después de recupe
+
+### giant-toad traits[1] Salto sin Carrera => arriba-a, posesivo-s 
+El sapo's largo saltar es arriba a 20 ft. y su alto saltar es arriba a 10 ft., con o sin a corriendo comienza.
+
+### giant-vulture traits[1] Tácticas de Manada => es-dentro, posesivo-s 
+El buitre tiene ventaja en un tirada de ataque contra una criatura si al menos uno del buitre's aliados es dentro de 5 ft. de la criatura y el aliado no es incapacitado.
+
+### giant-vulture traits[2] Tácticas de Manada => es-dentro, posesivo-s 
+El buitre tiene ventaja en un tirada de ataque contra una criatura si al menos uno del buitre's aliados es dentro de 5 pies de la criatura y el aliado no es incapacitado.
+
+### giant-wasp actions[1] Aguijonazo => está-envenenado, está-paralizado 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., una criatura. Impacto: 5 (1d6 + 2) de daño perforante, y el objetivo debe hacer una tirada de salvación de Constitución CD 11; si falla, recibe 10 (3d6) de daño de veneno, y si tiene éxito, la mitad de ese daño. Si el daño de veneno reduce al objetivo a 0 puntos de golpe, el objetivo queda estable pero envenenado durante 1 hora, incluso después de recup
+
+### giant-wolf-spider actions[1] Mordedura => está-envenenado, está-paralizado 
+Ataque con arma cuerpo a cuerpo: +3 para acertar, alcance 5 ft., una criatura. Impacto: 4 (1d6 + 1) de daño perforante, y el objetivo debe hacer una tirada de salvación de Constitución CD 11; si falla, recibe 7 (2d6) de daño de veneno, y si tiene éxito, la mitad de ese daño. Si el daño de veneno reduce al objetivo a 0 puntos de golpe, el objetivo queda estable pero envenenado durante 1 hora, incluso después de recupe

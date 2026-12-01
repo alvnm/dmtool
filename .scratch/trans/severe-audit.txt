@@ -1,0 +1,154 @@
+bloques claramente rotos: 51
+
+### vampire|traits|3|desc | Regeneración | hits 7 
+El vampiro recupera 20 puntos de golpe al inicio de su turno si tiene al menos 1 punto de golpe y no es en luz solar o corriendo agua. Si el vampiro recibe radiante daño o daño de sagrado agua, este rasgo no función en el comienza del el siguiente turno del vampiro.
+
+### vampire-spawn|traits|0|desc | Regeneración | hits 7 
+El vampiro recupera 10 puntos de golpe al inicio de su turno si tiene al menos 1 punto de golpe y no es en luz solar o corriendo agua. Si el vampiro recibe radiante daño o daño de sagrado agua, este rasgo no función en el comienza del el siguiente turno del vampiro.
+
+### dust-mephit|traits|0|desc | Estallido de Muerte | hits 3 
+Cuando la mefita muere, explota en una explosión de polvo. Cada criatura dentro de 5 ft. de debe luego supera en a tirada de salvación de Constitución con CD 10 o quedar ciego durante 1 minuto. Una criatura ciega puede repetir la tirada de salvación en cada uno de sus turnos, y el efecto termina sobre ella si la supera.
+
+### dust-mephit|traits|2|desc | Estallido de Muerte | hits 3 
+Cuando la mefita muere, explota en una explosión de polvo. Cada criatura dentro de 5 pies de debe luego supera en a tirada de salvación de Constitución con CD 10 o quedar ciego durante 1 minuto. Una criatura ciega puede repetir la tirada de salvación en cada uno de sus turnos, y el efecto termina sobre ella si la supera.
+
+### mimic|actions|0|desc | Pseudópodo | hits 3 
+Ataque con arma cuerpo a cuerpo: +5 para acertar, alcance 5 ft., un objetivo. Impacto: 7 (1d8 + 3) de daño contundente. Si el mímico es en objeto forma, el objetivo es sometido a su Adhesive rasgo.
+
+### revenant|traits|0|desc | Regeneración | hits 3 
+El revenante recupera 10 puntos de golpe al inicio de su turno. Si el revenante recibe fuego o radiante daño, este rasgo no función en el comienza del el siguiente turno del revenante. El el cuerpo del revenante es destruido solo si lo comienza su turno con 0 puntos de golpe y no regenerar.
+
+### assassin|traits|1|desc | Evasión | hits 2 
+Si el asesino es sometido a un efecto que permite lo hacer a tirada de salvación de Destreza recibir solo mitad daño, el asesino en su lugar recibe ningún daño si lo supera en la tirada de salvación, y solo mitad daño si lo falla.
+
+### banshee|actions|1|desc | Rostro Horripilante | hits 2 
+Cada criatura que no sea un no-muerto dentro de 60 pies del banshee que pueda verlo debe superar una tirada de salvación de Sabiduría con CD 13 o quedar asustada durante 1 minuto. Un objetivo asustado puede repetir la tirada de salvación al final de cada uno de sus turnos, con desventaja si la banshee está en línea de vista, y el efecto termina sobre ella si la supera. Si un objetivo's tirada de salvación tiene éxito o el efecto termina mientras dure, el objetivo es inmune al el Rostro Horripila
+
+### bat|traits|0|desc | Ecolocalización | hits 2 
+El bat no puede usar su vista ciega mientras está sordo.
+
+### cloaker|actions|3|desc | Gemido | hits 2 
+Cada criatura dentro de 60 pies del encubridor que puede oír su gemido y que no es una aberración debe superar una tirada de salvación de Sabiduría con CD 13 o queda asustada hasta el final del el siguiente turno del encubridor. Si una de la criatura tirada de salvación tiene éxito, la criatura es inmune al el gemido del encubridor durante el siguiente 24 horas.
+
+### giant-bat|traits|0|desc | Ecolocalización | hits 2 
+El bat no puede usar su vista ciega mientras está sordo.
+
+### lizardfolk-shaman|actions|1|desc | Mordedura | hits 2 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., un objetivo. Impacto: 5 (1d6 + 2) de daño perforante, o 7 (1d10 + 2) de daño perforante en cocodrilo forma. Si el hombre lagarto es en cocodrilo forma y el objetivo es a grande o más pequeño criatura, el objetivo está agarrado (escapar CD 12). Hasta este agarre termina, el objetivo está restringido, y el hombre lagarto no puede mordedura otro objetivo. Si el hombre lagarto vuelve a su verdadera forma, el agarre termina.
+
+### troll|traits|1|desc | Regeneración | hits 2 
+El trol recupera 10 puntos de golpe al inicio de su turno. Si el trol recibe ácido o fuego daño, este rasgo no función en el comienza del el siguiente turno del trol. El trol muere solo si lo comienza su turno con 0 puntos de golpe y no regenerar.
+
+### androsphinx|traits|1|desc | Armas Mágicas | hits 1 
+El los ataques con arma del esfinge son mágicos.
+
+### balor|traits|3|desc | Armas Mágicas | hits 1 
+El los ataques con arma del balor son mágicos.
+
+### bat|traits|1|desc | Oído Agudo | hits 1 
+El bat tiene ventaja en pruebas de Sabiduría (Percepción) que dependen de oído.
+
+### clay-golem|traits|4|desc | Armas Mágicas | hits 1 
+El los ataques con arma del gólem son mágicos.
+
+### couatl|traits|1|desc | Armas Mágicas | hits 1 
+El los ataques con arma del couatl son mágicos.
+
+### dao|actions|2|desc | Martillo Pesado | hits 1 
+Ataque con arma cuerpo a cuerpo: +10 para acertar, alcance 5 ft., un objetivo. Impacto: 20 (4d6 + 6) de daño contundente. Si el objetivo es un Enorme o más pequeño criatura, debe supera en a CD 18 Fuerza prueba o ser derribado al suelo.
+
+### darkmantle|traits|0|desc | Ecolocalización | hits 1 
+El darkmantle no puede usar su vista ciega mientras está sordo.
+
+### deva|traits|0|desc | Armas Angélicas | hits 1 
+El los ataques con arma del deva son mágicos. Cuando el deva impacta con ningún arma, el arma inflige 4 adicionalesd8 de daño radiante (incluido en el ataque).
+
+### dust-mephit|actions|1|desc | Aliento Cegador (Recarga 6) | hits 1 
+La mefita escupe a 15 pies cono de cegador polvo. Cada criatura de esa zona debe superar una tirada de salvación de Destreza con CD 10 o quedar ciego durante 1 minuto. Una criatura puede repetir la tirada de salvación al final de cada uno de sus turnos, y el efecto termina sobre ella si la supera.
+
+### erinyes|traits|0|desc | Armas Infiernales | hits 1 
+El los ataques con arma del erinia son mágicos y infligir 13 (3d8) adicionales de daño de veneno en un golpe (incluido en el ataques).
+
+### flameskull|traits|2|desc | Rejuvenecimiento | hits 1 
+Si la calavera ígnea es destruido, lo recupera todo sus puntos de golpe en 1 hora a menos que sagrado agua es espolvoreado en su permanece o a disipar magia o quitar maldición conjuro es lanza en los.
+
+### flesh-golem|traits|5|desc | Armas Mágicas | hits 1 
+El los ataques con arma del gólem son mágicos.
+
+### ghast|traits|0|desc | Hedor | hits 1 
+Ninguna criatura que comienza su turno dentro de 5 ft. del ghast debe superar una tirada de salvación de Constitución con CD 10 o quedar envenenado hasta el inicio de su próximo turno. En a exitoso tirada de salvación, la criatura es inmune al el hedor del ghast durante varias horas.
+
+### ghast|traits|2|desc | Hedor | hits 1 
+Ninguna criatura que comienza su turno dentro de 5 pies del ghast debe superar una tirada de salvación de Constitución con CD 10 o quedar envenenado hasta el inicio de su próximo turno. En a exitoso tirada de salvación, la criatura es inmune al el hedor del ghast durante varias horas.
+
+### giant-bat|traits|1|desc | Oído Agudo | hits 1 
+El bat tiene ventaja en pruebas de Sabiduría (Percepción) que dependen de oído.
+
+### grimlock|traits|0|desc | Sentidos Ciegos | hits 1 
+El grimlock no puede usar su vista ciega mientras está sordo y incapaz oler.
+
+### gynosphinx|traits|1|desc | Armas Mágicas | hits 1 
+El los ataques con arma del esfinge son mágicos.
+
+### hezrou|traits|1|desc | Hedor | hits 1 
+Ninguna criatura que comienza su turno dentro de 10 pies del hezrou debe superar una tirada de salvación de Constitución con CD 14 o quedar envenenado hasta el inicio de su próximo turno. En a exitoso tirada de salvación, la criatura es inmune al el hedor del hezrou durante varias horas.
+
+### hook-horror|traits|0|desc | Ecolocalización | hits 1 
+El gancho horror no puede usar su vista ciega mientras está sordo.
+
+### iron-golem|traits|3|desc | Armas Mágicas | hits 1 
+El los ataques con arma del gólem son mágicos.
+
+### killer-whale|traits|0|desc | Ecolocalización | hits 1 
+La ballena no puede usar su vista ciega mientras está sordo.
+
+### lemure|traits|1|desc | Rejuvenecimiento Infernal | hits 1 
+A lemure que muere en el nueve Hells viene atrás a vida con todo sus puntos de golpe en 1d10 días a menos que es matado por a bueno-aligned criatura con a bendecir conjuro lanza en que criatura o su permanece son espolvoreado con sagrado agua.
+
+### marilith|traits|1|desc | Armas Mágicas | hits 1 
+El los ataques con arma del marilith son mágicos.
+
+### marilith|traits|3|desc | Resistencia Mágica | hits 1 
+El marilith tiene ventaja en tiradas de salvación contra conjuros y otro mágico efectos. Magia armas. El los ataques con arma del marilith son mágicos.
+
+### mezzoloth|traits|2|desc | Armas Mágicas | hits 1 
+El los ataques con arma del mezzoloth son mágicos.
+
+### nycaloth|traits|2|desc | Armas Mágicas | hits 1 
+El los ataques con arma del nycaloth son mágicos.
+
+### oni|traits|1|desc | Armas Mágicas | hits 1 
+El los ataques con arma del oni son mágicos.
+
+### oni|traits|3|desc | Lanzamiento de Conjuros Innato | hits 1 
+La característica de lanzamiento innato del oni es Carisma (CD de conjuro 13). El oni puede lanzar innatamente los siguientes conjuros, sin necesidad de componentes materiales: A voluntad: oscuridad, invisibilidad 1/día cada uno: encanto persona, cono de frío, forma gaseosa, sueño magia armas. El los ataques con arma del oni son mágicos. Regeneración. El oni recupera 10 puntos de golpe al inicio de su turno si tiene al menos 1 punto de golpe.
+
+### otyugh|actions|1|desc | Mordedura | hits 1 
+Ataque con arma cuerpo a cuerpo: +6 para acertar, alcance 5 ft., un objetivo. Impacto: 12 (2d8 + 3) de daño perforante. Si el objetivo es una criatura, debe superar una tirada de salvación de Constitución con CD 15 contra enfermedad o está envenenado hasta la enfermedad es curado. Cada 24 horas que pasar, el objetivo debe repetir la tirada de salvación, reduciendo su punto de golpe máximo por 5 (1d10) si falla. La enfermedad es curado si la supera. El objetivo muere si la enfermedad reduce su pu
+
+### otyugh|actions|3|desc | Golpe de Tentáculo | hits 1 
+El otyugh golpetea criaturas agarrado por lo en cada otro o a sólido superficie. Cada criatura debe superar una tirada de salvación de Constitución con CD 14 o recibe 10 (2d6 + 3) de daño contundente y quedar aturdido hasta el final del el siguiente turno del otyugh. Si supera la tirada, el objetivo recibe la mitad del daño contundente y no es aturdido.
+
+### planetar|traits|0|desc | Armas Angélicas | hits 1 
+El los ataques con arma del planetar son mágicos. Cuando el planetar impacta con ningún arma, el arma inflige 5 adicionalesd8 de daño radiante (incluido en el ataque).
+
+### revenant|traits|2|desc | Inmunidad a la Conversión | hits 1 
+El revenante es inmune a efectos que turno no-muerto.
+
+### shadow|actions|0|desc | Drenaje de Fuerza | hits 1 
+Ataque con arma cuerpo a cuerpo: +4 para acertar, alcance 5 ft., una criatura. Impacto: 9 (2d6 + 2) de daño necrótico, y el objetivo's Fuerza tirada es reducido por 1d4. El objetivo muere si este reduce su Fuerza a 0. De lo contrario, la reducción dura hasta que el objetivo termine un descanso corto o largo. Si un humanoide no malvado muere de este ataque, una nueva sombra se alza del cadáver 1d4 horas más tarde.
+
+### smoke-mephit|actions|1|desc | Aliento de Ascuas (Recarga 6) | hits 1 
+La mefita escupe a 15 pies cono de humeante ash. Cada criatura de esa zona debe superar una tirada de salvación de Destreza con CD 10 o quedar ciego hasta el termina de la el siguiente turno del mefita.
+
+### solar|traits|0|desc | Armas Angélicas | hits 1 
+El los ataques con arma del solar son mágicos. Cuando el solar impacta con ningún arma, el arma inflige 6 adicionalesd8 de daño radiante (incluido en el ataque).
+
+### stone-golem|traits|2|desc | Armas Mágicas | hits 1 
+El los ataques con arma del gólem son mágicos.
+
+### swarm-of-bats|traits|0|desc | Ecolocalización | hits 1 
+El enjambre no puede usar su vista ciega mientras está sordo.
+
+### unicorn|traits|3|desc | Armas Mágicas | hits 1 
+El los ataques con arma del unicornio son mágicos.

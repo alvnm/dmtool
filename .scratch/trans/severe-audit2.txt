@@ -1,0 +1,19 @@
+bloques claramente rotos: 6
+
+### bat|traits|0|desc | Ecolocalización | hits 1 
+El murciélago no puede usar su vista ciega mientras está sordo.
+
+### darkmantle|traits|0|desc | Ecolocalización | hits 1 
+El darkmantle no puede usar su vista ciega mientras está sordo.
+
+### giant-bat|traits|0|desc | Ecolocalización | hits 1 
+El murciélago no puede usar su vista ciega mientras está sordo.
+
+### grimlock|traits|0|desc | Sentidos Ciegos | hits 1 
+El grimlock no puede usar su vista ciega mientras está sordo y no puede oler.
+
+### hook-horror|traits|0|desc | Ecolocalización | hits 1 
+El horror de ganchos no puede usar su vista ciega mientras está sordo.
+
+### swarm-of-bats|traits|0|desc | Ecolocalización | hits 1 
+El enjambre no puede usar su vista ciega mientras está sordo.
