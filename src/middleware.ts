@@ -30,6 +30,14 @@ const UPLOAD_ROUTES = ['/api/uploads'];
 
 const REFRESHABLE = 60 * 1000; // evita refrescar la sesión en cada petición
 
+// Cota para las llamadas de auth a Supabase. Vercel corta el middleware a los
+// ~25 s con `MIDDLEWARE_INVOCATION_TIMEOUT` (504 en toda la web) si la nube no
+// responde; con este límite una Supabase caída degrada a "sin sesión" → /login.
+const AUTH_TIMEOUT_MS = 4000;
+
+const fetchWithTimeout: typeof fetch = (input, init) =>
+  fetch(input, { ...init, signal: AbortSignal.timeout(AUTH_TIMEOUT_MS) });
+
 function clientIp(req: NextRequest): string {
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) return forwarded.split(',')[0].trim();
@@ -145,6 +153,7 @@ export async function middleware(req: NextRequest) {
   let response = NextResponse.next({ request: { headers: req.headers } });
 
   const supabase = createServerClient(supabaseUrl!, supabaseKey!, {
+    global: { fetch: fetchWithTimeout },
     cookies: {
       getAll() {
         return req.cookies.getAll();
@@ -171,23 +180,31 @@ export async function middleware(req: NextRequest) {
   const cookieRefreshAt = req.cookies.get('dm-companion-refresh')?.value;
   const shouldRefresh = !cookieRefreshAt || Date.now() - Number(cookieRefreshAt) > REFRESHABLE;
   if (shouldRefresh) {
-    const { data } = await supabase.auth.getSession();
-    if (data.session) {
-      response.cookies.set('dm-companion-refresh', String(Date.now()), {
-        httpOnly: true,
-        secure: isProd,
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 7,
-      });
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        response.cookies.set('dm-companion-refresh', String(Date.now()), {
+          httpOnly: true,
+          secure: isProd,
+          sameSite: 'lax',
+          path: '/',
+          maxAge: 60 * 60 * 24 * 7,
+        });
+      }
+    } catch {
+      // Supabase no responde: se omite el refresco y se sigue sin sesión.
     }
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let userId: string | null = null;
+  try {
+    const { data } = await supabase.auth.getUser();
+    userId = data.user?.id ?? null;
+  } catch {
+    userId = null;
+  }
 
-  if (!user) {
+  if (!userId) {
     if (pathname.startsWith('/api')) {
       return securityHeaders(NextResponse.json({ error: 'No autenticado.' }, { status: 401 }));
     }
@@ -201,7 +218,7 @@ export async function middleware(req: NextRequest) {
   }
 
   // Cabecera con el usuario verificado (para las rutas de API).
-  response.headers.set('x-authenticated-user', user.id);
+  response.headers.set('x-authenticated-user', userId);
   return securityHeaders(response);
 }
 
