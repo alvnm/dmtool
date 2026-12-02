@@ -8,7 +8,8 @@ import { formatMod, monsterToCombatant, npcToCombatant, sortCombatants } from '@
 import { 
   Swords, Plus, Trash2, Shield, Heart, ArrowRight, ArrowLeft,
   RotateCcw, Sparkles, Search, UserCheck, Skull, Dices, Timer, Maximize2, Minimize2,
-  Share2, Link2, Copy, Eye, EyeOff, Radio, Check
+  Share2, Link2, Copy, Eye, EyeOff, Radio, Check,
+  GripVertical, ChevronUp, ChevronDown
 } from 'lucide-react';
 import { usePersistentState } from '@/lib/usePersistentState';
 import { useToast } from '@/components/Toast';
@@ -49,6 +50,9 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   const [isImportModalOpen, setIsImportModalOpen] = useState<boolean>(false);
   const [importSearchTerm, setImportSearchTerm] = useState<string>('');
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  // Reordenación manual: arrastrar y soltar (ratón) + flechas (teclado/táctil).
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
 
   // Vista de jugadores en vivo (Supabase Realtime Broadcast).
   const [shareToken, setShareToken] = useState<string | null>(null);
@@ -501,6 +505,34 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     toast.success(`${target.name} salió de la escena.`);
   };
 
+  /**
+   * Mueve un combatiente a otra posición del orden de iniciativa.
+   * El orden se guarda tal cual (no se reordena por iniciativa) y el turno
+   * sigue al mismo combatiente aunque cambie de fila.
+   */
+  const moveCombatant = (fromId: string, toId: string) => {
+    const from = combatants.findIndex(c => c.id === fromId);
+    const to = combatants.findIndex(c => c.id === toId);
+    if (from < 0 || to < 0 || from === to) return;
+
+    const next = [...combatants];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    onUpdateCombatants(next);
+
+    const activeId = combatants[currentTurnIndex]?.id;
+    const activeIndex = next.findIndex(c => c.id === activeId);
+    if (activeIndex >= 0) setCurrentTurnIndex(activeIndex);
+  };
+
+  /** Mueve un combatiente una posición arriba (-1) o abajo (+1). */
+  const moveCombatantBy = (index: number, delta: number) => {
+    const target = combatants[index + delta];
+    const current = combatants[index];
+    if (!target || !current) return;
+    moveCombatant(current.id, target.id);
+  };
+
   const resetForm = () => {
     setNewName('');
     setNewInitiative(10);
@@ -530,6 +562,7 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
             <p className="text-xs text-slate-400">
               {combatants.length} Combatientes registrados | Turno actual:{' '}
               <span className="text-amber-400 font-semibold">{currentTurnName}</span>
+              <span className="hidden sm:inline text-slate-500"> · Arrastra una fila o usa ↑ ↓ para cambiar el orden</span>
             </p>
           </div>
         </div>
@@ -738,6 +771,10 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                   exit={{ opacity: 0, x: -24, transition: { duration: 0.15 } }}
                   transition={{ duration: 0.22, ease: 'easeOut' }}
                   className={`relative rounded-xl border transition-all duration-200 overflow-hidden ${
+                    dragId === c.id ? 'opacity-60' : ''
+                  } ${
+                    dropTargetId === c.id ? 'ring-2 ring-amber-400/80 border-amber-400/70' : ''
+                  } ${
                     isActive
                       ? 'bg-dungeon-850 border-amber-500/80 ring-1 ring-amber-500/50 shadow-xl'
                       : c.is_player
@@ -754,9 +791,43 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                     />
                   )}
 
-                  <div className="p-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                  {/* El arrastre va en un div nativo: motion.div captura onDragStart
+                      para su propio sistema de gestos y no expone dataTransfer. */}
+                  <div
+                    className="p-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3"
+                    draggable
+                    onDragStart={e => {
+                      setDragId(c.id);
+                      e.dataTransfer.effectAllowed = 'move';
+                      e.dataTransfer.setData('text/plain', c.id);
+                    }}
+                    onDragOver={e => {
+                      if (!dragId || dragId === c.id) return;
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      setDropTargetId(c.id);
+                    }}
+                    onDragLeave={() => setDropTargetId(prev => (prev === c.id ? null : prev))}
+                    onDrop={e => {
+                      e.preventDefault();
+                      if (dragId) moveCombatant(dragId, c.id);
+                      setDragId(null);
+                      setDropTargetId(null);
+                    }}
+                    onDragEnd={() => {
+                      setDragId(null);
+                      setDropTargetId(null);
+                    }}
+                  >
                     {/* Left info */}
-                    <div className="flex items-center gap-4 min-w-[170px] flex-1 sm:flex-none">
+                    <div className="flex items-center gap-3 min-w-[170px] flex-1 sm:flex-none">
+                      <span
+                        className="cursor-grab active:cursor-grabbing text-slate-600 hover:text-amber-400 shrink-0"
+                        title="Arrastra para cambiar el orden de iniciativa"
+                        aria-hidden="true"
+                      >
+                        <GripVertical className="w-4 h-4" />
+                      </span>
                       <div className="flex flex-col items-center justify-center bg-dungeon-950 border border-dungeon-800 rounded-lg p-2 min-w-[50px]">
                         <span className="text-xs text-slate-500 uppercase tracking-widest font-semibold">INIT</span>
                         <motion.span
@@ -1004,6 +1075,29 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                             </option>
                           ))}
                         </select>
+                      </div>
+
+                      <div className="flex flex-col shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => moveCombatantBy(index, -1)}
+                          disabled={index === 0}
+                          className="btn btn-icon text-slate-400 hover:text-amber-400 hover:bg-amber-500/10 disabled:opacity-30 disabled:cursor-not-allowed"
+                          title="Subir en el orden"
+                          aria-label={`Subir a ${c.name} en el orden de iniciativa`}
+                        >
+                          <ChevronUp className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveCombatantBy(index, 1)}
+                          disabled={index === combatants.length - 1}
+                          className="btn btn-icon text-slate-400 hover:text-amber-400 hover:bg-amber-500/10 disabled:opacity-30 disabled:cursor-not-allowed"
+                          title="Bajar en el orden"
+                          aria-label={`Bajar a ${c.name} en el orden de iniciativa`}
+                        >
+                          <ChevronDown className="w-4 h-4" />
+                        </button>
                       </div>
 
                       <button
