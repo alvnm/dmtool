@@ -214,13 +214,14 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       const el = document.activeElement;
       if (el && !(el instanceof HTMLElement)) return;
       if (el?.closest('input, textarea, select, button, a, [contenteditable="true"], [role="dialog"]')) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       e.preventDefault();
       handleNextTurn();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [combatants, currentTurnIndex]);
+  }, [combatants, currentTurnIndex, round]);
 
   const toggleFullscreen = async () => {
     try {

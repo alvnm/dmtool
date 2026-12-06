@@ -3,6 +3,7 @@
 import React, { useRef, useState } from 'react';
 import { Monster, StatBlock } from '@/types';
 import { formatMod } from '@/lib/combat';
+import { CHALLENGE_RATING_FILTERS, matchesChallengeRating } from '@/lib/challengeRating';
 import { StatBlockFields, defaultStatBlock } from '@/components/statblock/StatBlockFields';
 import { StatBlockCard } from '@/components/statblock/StatBlockCard';
 import { exportMonster, parseCreatures, readFileText } from '@/lib/statblockJson';
@@ -43,15 +44,13 @@ export const MonsterCompendium: React.FC<MonsterCompendiumProps> = ({
   const [importMsg, setImportMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
 
-  const CR_OPTIONS = ['Todos', '1/8', '1/4', '1/2', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10+'];
-
   const isCustomMonster = (m: Monster) => Boolean(m.isCustom || m.id.startsWith('mon-') || m.id.startsWith('custom-'));
 
   const filteredMonsters = monsters
     .filter(m => {
       const matchesSearch = m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                             m.type.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCr = selectedCr === 'Todos' || m.cr === selectedCr;
+      const matchesCr = matchesChallengeRating(m.cr, selectedCr);
       return matchesSearch && matchesCr;
     })
     .sort((a, b) => {
@@ -194,7 +193,7 @@ export const MonsterCompendium: React.FC<MonsterCompendiumProps> = ({
               onChange={e => setSelectedCr(e.target.value)}
               className="bg-dungeon-950 border border-dungeon-800 rounded-lg px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-amber-500"
             >
-              {CR_OPTIONS.map(c => (
+              {CHALLENGE_RATING_FILTERS.map(c => (
                 <option key={c} value={c}>CR: {c}</option>
               ))}
             </select>
