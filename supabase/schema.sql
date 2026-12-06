@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS public.campaigns (
 CREATE TABLE IF NOT EXISTS public.monsters (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     campaign_id UUID REFERENCES public.campaigns(id) ON DELETE SET NULL,
+    client_id TEXT,
     name TEXT NOT NULL,
     size TEXT DEFAULT 'Mediano',
     type TEXT NOT NULL,
@@ -29,12 +30,15 @@ CREATE TABLE IF NOT EXISTS public.monsters (
     cr TEXT DEFAULT '1',
     actions JSONB DEFAULT '[]'::jsonb,
     traits JSONB DEFAULT '[]'::jsonb,
+    legendary JSONB NOT NULL DEFAULT '[]'::jsonb,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
 -- 3. SPELLS TABLE
 CREATE TABLE IF NOT EXISTS public.spells (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    campaign_id UUID REFERENCES public.campaigns(id) ON DELETE CASCADE,
+    client_id TEXT,
     name TEXT NOT NULL,
     level INT NOT NULL DEFAULT 0, -- 0 for Cantrip
     school TEXT NOT NULL,
@@ -51,6 +55,7 @@ CREATE TABLE IF NOT EXISTS public.spells (
 CREATE TABLE IF NOT EXISTS public.npcs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     campaign_id UUID REFERENCES public.campaigns(id) ON DELETE SET NULL,
+    client_id TEXT,
     name TEXT NOT NULL,
     race TEXT NOT NULL,
     alignment TEXT DEFAULT 'Neutral',
