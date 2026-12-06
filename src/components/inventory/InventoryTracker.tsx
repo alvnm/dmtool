@@ -4,12 +4,15 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { InventoryItem } from '@/types';
 import { groupInventoryByAssignee } from './groupInventory';
+import { buildAssigneeOptions } from './assigneeOptions';
 import { useToast } from '@/components/Toast';
 import { EmptyState } from '@/components/EmptyState';
 import { 
   Backpack, Plus, Search, Coins, Scale, Trash2, 
   Tag, User, Edit2, Shield, Sparkles, Check, ChevronRight
 } from 'lucide-react';
+
+const CUSTOM_ASSIGNEE = '__custom_assignee__';
 
 interface InventoryTrackerProps {
   items: InventoryItem[];
@@ -42,6 +45,7 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
   const [equipped, setEquipped] = useState(false);
   const [attuned, setAttuned] = useState(false);
   const [assignedTo, setAssignedTo] = useState('Bolsa General');
+  const [isCustomAssignee, setIsCustomAssignee] = useState(false);
   const [description, setDescription] = useState('');
   const [authorName, setAuthorName] = useState('DM');
 
@@ -49,6 +53,7 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
   const RARITIES = ['Todas', 'Común', 'Poco Común', 'Raro', 'Muy Raro', 'Legendario', 'Artefacto'];
 
   const allAssignees = Array.from(new Set(['Todos', 'Bolsa General', ...assigneeSuggestions, ...items.map(i => i.assigned_to)]));
+  const assigneeOptions = buildAssigneeOptions(assigneeSuggestions, items.map(i => i.assigned_to), assignedTo);
 
   const filteredItems = items.filter(item => {
     const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -76,6 +81,7 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
     setEquipped(false);
     setAttuned(false);
     setAssignedTo('Bolsa General');
+    setIsCustomAssignee(false);
     setDescription('');
     setAuthorName('DM');
     setIsModalOpen(true);
@@ -92,6 +98,7 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
     setEquipped(Boolean(item.equipped));
     setAttuned(Boolean(item.attuned));
     setAssignedTo(item.assigned_to);
+    setIsCustomAssignee(false);
     setDescription(item.description);
     setAuthorName(item.last_modified_by || 'DM');
     setIsModalOpen(true);
@@ -573,20 +580,33 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="label">Asignado a</label>
-                  <input
-                    type="text"
-                    value={assignedTo}
-                    onChange={e => setAssignedTo(e.target.value)}
-                    placeholder="Bolsa General / Personaje"
-                    list="assignee-options"
-                    maxLength={80}
+                  <select
+                    value={isCustomAssignee ? CUSTOM_ASSIGNEE : assignedTo}
+                    onChange={e => {
+                      const selected = e.target.value;
+                      const isCustom = selected === CUSTOM_ASSIGNEE;
+                      setIsCustomAssignee(isCustom);
+                      setAssignedTo(isCustom ? '' : selected);
+                    }}
                     className="input"
-                  />
-                  <datalist id="assignee-options">
-                    {assigneeSuggestions.map(option => (
-                      <option key={option} value={option} />
+                  >
+                    {assigneeOptions.map(option => (
+                      <option key={option} value={option}>{option}</option>
                     ))}
-                  </datalist>
+                    <option value={CUSTOM_ASSIGNEE}>Otra asignación…</option>
+                  </select>
+                  {isCustomAssignee && (
+                    <input
+                      type="text"
+                      required
+                      value={assignedTo}
+                      onChange={e => setAssignedTo(e.target.value)}
+                      placeholder="Nombre del personaje o bolsa"
+                      maxLength={80}
+                      className="input mt-2"
+                      aria-label="Nombre de la asignación personalizada"
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="label">Editado por</label>
