@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { InventoryItem } from '@/types';
+import { groupInventoryByAssignee } from './groupInventory';
 import { useToast } from '@/components/Toast';
 import { EmptyState } from '@/components/EmptyState';
 import { 
@@ -58,6 +59,7 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
     const matchesAssignee = selectedAssignee === 'Todos' || item.assigned_to === selectedAssignee;
     return matchesSearch && matchesType && matchesRarity && matchesAssignee;
   });
+  const groupedItems = groupInventoryByAssignee(filteredItems, allAssignees.slice(1));
 
   const totalValueGp = items.reduce((sum, i) => sum + ((Number(i.value_gp) || 0) * (Number(i.quantity) || 1)), 0);
   const totalWeight = items.reduce((sum, i) => sum + ((Number(i.weight) || 0) * (Number(i.quantity) || 1)), 0);
@@ -329,9 +331,18 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
           }
         />
       ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <AnimatePresence initial={false}>
-        {filteredItems.map(item => {
+      <div className="space-y-6">
+        {groupedItems.map(([assignee, assigneeItems]) => (
+          <section key={assignee} className="space-y-3">
+            <div className="flex items-center justify-between border-b border-dungeon-800 pb-2">
+              <h3 className="flex items-center gap-2 text-base font-bold text-slate-100">
+                <User className="w-4 h-4 text-amber-400" /> {assignee}
+              </h3>
+              <span className="text-xs text-slate-400">{assigneeItems.length} artículos</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <AnimatePresence initial={false}>
+              {assigneeItems.map(item => {
           const qty = item.quantity ?? 1;
           const isEquipped = Boolean(item.equipped);
           const isAttuned = Boolean(item.attuned);
@@ -449,7 +460,10 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
             </motion.div>
           );
         })}
-        </AnimatePresence>
+              </AnimatePresence>
+            </div>
+          </section>
+        ))}
       </div>
       )}
 
