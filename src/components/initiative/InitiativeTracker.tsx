@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Combatant, Monster, NPC } from '@/types';
 import { rollD20 } from '@/lib/dice';
 import { formatMod, monsterToCombatant, npcToCombatant, sortCombatants } from '@/lib/combat';
+import { sortCombatantsPreservingTurn } from '@/lib/combatOrdering';
+import { getHpPercent } from '@/lib/health';
 import { 
   Swords, Plus, Trash2, Shield, Heart, ArrowRight, ArrowLeft,
   RotateCcw, Sparkles, Search, UserCheck, Skull, Dices, Timer, Maximize2, Minimize2,
@@ -353,8 +355,13 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       ...(isPlayer ? {} : { dex_mod: safeDex }),
     };
 
-    const updated = sortCombatants([...combatants, newCombatant]);
+    const activeId = combatants[currentTurnIndex]?.id;
+    const { combatants: updated, turnIndex } = sortCombatantsPreservingTurn(
+      [...combatants, newCombatant],
+      activeId,
+    );
     onUpdateCombatants(updated);
+    setCurrentTurnIndex(turnIndex);
     toast.success(`${cleanName} añadido a la escena.`);
     setIsAddModalOpen(false);
     resetForm();
@@ -362,17 +369,27 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
   const handleImportMonster = (monster: Monster) => {
     const imported = monsterToCombatant(monster);
+    const activeId = combatants[currentTurnIndex]?.id;
+    const { combatants: updated, turnIndex } = sortCombatantsPreservingTurn(
+      [...combatants, imported],
+      activeId,
+    );
 
-    const updated = sortCombatants([...combatants, imported]);
     onUpdateCombatants(updated);
+    setCurrentTurnIndex(turnIndex);
     toast.success(`${imported.name} añadido a la escena.`);
   };
 
   const handleImportNpc = (npc: NPC) => {
     const imported = npcToCombatant(npc);
+    const activeId = combatants[currentTurnIndex]?.id;
+    const { combatants: updated, turnIndex } = sortCombatantsPreservingTurn(
+      [...combatants, imported],
+      activeId,
+    );
 
-    const updated = sortCombatants([...combatants, imported]);
     onUpdateCombatants(updated);
+    setCurrentTurnIndex(turnIndex);
     toast.success(`${imported.name} añadido a la escena.`);
   };
 
@@ -759,7 +776,7 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
             {combatants.map((c, index) => {
               const isActive = index === currentTurnIndex;
               const defeated = c.hp_current <= 0;
-              const hpPercent = Math.max(0, Math.min(100, Math.round((c.hp_current / c.hp_max) * 100)));
+              const hpPercent = getHpPercent(c.hp_current, c.hp_max);
               const floater = floaters[c.id];
 
               return (

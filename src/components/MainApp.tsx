@@ -8,9 +8,10 @@ import {
   UserCheck, Gift, Settings, Search, Maximize2, Minimize2, Download
 } from 'lucide-react';
 import { getSupabase, isCloudConfigured } from '@/lib/supabase/client';
-import { usePersistentState } from '@/lib/usePersistentState';
+import { usePersistentState, readStorage, writeStorage } from '@/lib/usePersistentState';
 import { useCampaignData } from '@/lib/useCampaignData';
-import { sortCombatants, monsterToCombatant } from '@/lib/combat';
+import { monsterToCombatant } from '@/lib/combat';
+import { sortCombatantsPreservingTurn } from '@/lib/combatOrdering';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { useI18n } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
@@ -128,7 +129,14 @@ export default function MainApp() {
   };
 
   const handleSendMonsterToCombat = (monster: Monster) => {
-    setCombatants(sortCombatants([...combatants, monsterToCombatant(monster)]));
+    const activeIndex = readStorage<number>('turn-index', 0);
+    const activeId = combatants[activeIndex]?.id;
+    const { combatants: updated, turnIndex } = sortCombatantsPreservingTurn(
+      [...combatants, monsterToCombatant(monster)],
+      activeId,
+    );
+    setCombatants(updated);
+    writeStorage('turn-index', turnIndex);
     setActiveTab('initiative');
     success(`¡${monster.name} añadido a iniciativa!`);
   };

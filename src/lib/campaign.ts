@@ -5,17 +5,20 @@
  * la tablet del DM al portátil) sin depender de Supabase. El archivo sólo
  * contiene datos de la campaña: nunca credenciales ni tokens.
  */
-import {
+import type {
   AuditLogEntry,
   Combatant,
   DMNote,
   InventoryItem,
   Monster,
+  MonsterStats,
+  MonsterTraitAction,
   NPC,
   NoteCategory,
   NpcDisposition,
   PartyMember,
   Spell,
+  StatBlock,
 } from '@/types';
 
 export const CAMPAIGN_FORMAT = 'dm-companion-campaign';
@@ -79,6 +82,104 @@ const ITEM_RARITIES: InventoryItem['rarity'][] = ['Común', 'Poco Común', 'Raro
 const NPC_DISP: NpcDisposition[] = ['Aliado', 'Amigable', 'Neutral', 'Hostil', 'Enemigo'];
 const NOTE_CATS: NoteCategory[] = ['General', 'Lore', 'Misión', 'Sesión', 'Combate', 'NPCs'];
 
+const finiteOr = (value: unknown, fallback: number): number =>
+  typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+
+const sanitizeStats = (value: unknown): MonsterStats => {
+  const stats = isRecord(value) ? value : {};
+  return {
+    str: finiteOr(stats.str, 10),
+    dex: finiteOr(stats.dex, 10),
+    con: finiteOr(stats.con, 10),
+    int: finiteOr(stats.int, 10),
+    wis: finiteOr(stats.wis, 10),
+    cha: finiteOr(stats.cha, 10),
+  };
+};
+
+const sanitizeActions = (value: unknown): MonsterTraitAction[] =>
+  Array.isArray(value)
+    ? value
+        .filter((action): action is Record<string, unknown> =>
+          isRecord(action) && typeof action.name === 'string' && typeof action.desc === 'string'
+        )
+        .map(action => ({ name: action.name as string, desc: action.desc as string }))
+    : [];
+
+const sanitizeStatBlock = (value: unknown): StatBlock | undefined => {
+  if (!isRecord(value)) return undefined;
+  return {
+    stats: sanitizeStats(value.stats),
+    ac: Math.max(0, finiteOr(value.ac, 10)),
+    hp_max: Math.max(1, finiteOr(value.hp_max, 10)),
+    speed: typeof value.speed === 'string' ? value.speed.slice(0, 100) : '30 ft.',
+    cr: typeof value.cr === 'string' ? value.cr.slice(0, 20) : '0',
+    traits: sanitizeActions(value.traits),
+    actions: sanitizeActions(value.actions),
+    legendary: sanitizeActions(value.legendary),
+  };
+};
+
+const sanitizeMonster = (monster: unknown): Monster | null => {
+  if (!isRecord(monster) || typeof monster.name !== 'string' || !monster.name.trim()) return null;
+  return {
+    id: typeof monster.id === 'string' && monster.id.trim() ? monster.id : String(Date.now() + Math.random()),
+    name: monster.name.slice(0, 200),
+    size: typeof monster.size === 'string' ? monster.size.slice(0, 50) : 'Mediano',
+    type: typeof monster.type === 'string' ? monster.type.slice(0, 100) : 'Criatura',
+    alignment: typeof monster.alignment === 'string' ? monster.alignment.slice(0, 100) : 'Neutral',
+    ac: Math.max(0, finiteOr(monster.ac, 10)),
+    hp_max: Math.max(1, finiteOr(monster.hp_max, 10)),
+    speed: typeof monster.speed === 'string' ? monster.speed.slice(0, 100) : '30 ft.',
+    stats: sanitizeStats(monster.stats),
+    cr: typeof monster.cr === 'string' ? monster.cr.slice(0, 20) : '0',
+    actions: sanitizeActions(monster.actions),
+    traits: sanitizeActions(monster.traits),
+    legendary: sanitizeActions(monster.legendary),
+    isCustom: Boolean(monster.isCustom),
+    created_at: typeof monster.created_at === 'string' ? monster.created_at : undefined,
+  };
+};
+
+const sanitizeSpell = (spell: unknown): Spell | null => {
+  if (!isRecord(spell) || typeof spell.name !== 'string' || !spell.name.trim()) return null;
+  return {
+    id: typeof spell.id === 'string' && spell.id.trim() ? spell.id : String(Date.now() + Math.random()),
+    name: spell.name.slice(0, 200),
+    level: Math.min(9, Math.max(0, Math.floor(finiteOr(spell.level, 0)))),
+    school: typeof spell.school === 'string' ? spell.school.slice(0, 100) : 'Abjuración',
+    casting_time: typeof spell.casting_time === 'string' ? spell.casting_time.slice(0, 100) : '1 acción',
+    range: typeof spell.range === 'string' ? spell.range.slice(0, 100) : 'Personal',
+    components: typeof spell.components === 'string' ? spell.components.slice(0, 100) : 'V',
+    duration: typeof spell.duration === 'string' ? spell.duration.slice(0, 100) : 'Instantáneo',
+    description: typeof spell.description === 'string' ? spell.description.slice(0, 10000) : '',
+    classes: Array.isArray(spell.classes) ? spell.classes.filter((value): value is string => typeof value === 'string') : [],
+    isCustom: Boolean(spell.isCustom),
+    created_at: typeof spell.created_at === 'string' ? spell.created_at : undefined,
+  };
+};
+
+const sanitizePartyMember = (member: unknown): PartyMember | null => {
+  if (!isRecord(member) || typeof member.name !== 'string' || !member.name.trim()) return null;
+  const passivePerception = member.passivePerception === null
+    ? null
+    : typeof member.passivePerception === 'number' && Number.isFinite(member.passivePerception)
+      ? member.passivePerception
+      : undefined;
+  return {
+    id: typeof member.id === 'string' && member.id.trim() ? member.id : String(Date.now() + Math.random()),
+    name: member.name.slice(0, 200),
+    className: typeof member.className === 'string' ? member.className.slice(0, 100) : 'Aventurero',
+    level: Math.min(20, Math.max(1, Math.floor(finiteOr(member.level, 1)))),
+    ac: Math.max(0, finiteOr(member.ac, 10)),
+    maxHp: Math.max(1, finiteOr(member.maxHp, 1)),
+    wisMod: Math.min(10, Math.max(-5, finiteOr(member.wisMod, 0))),
+    passivePerception,
+    initiative: finiteOr(member.initiative, 0),
+    notes: typeof member.notes === 'string' ? member.notes.slice(0, 5000) : undefined,
+  };
+};
+
 const sanitizeItem = (item: unknown): InventoryItem | null => {
   if (!isRecord(item) || typeof item.name !== 'string' || !item.name.trim()) return null;
   const itemType = (typeof item.type === 'string' && ITEM_TYPES.includes(item.type as InventoryItem['type']))
@@ -134,7 +235,14 @@ const sanitizeCombatant = (c: unknown): Combatant | null => {
     ac: typeof c.ac === 'number' && Number.isFinite(c.ac) ? c.ac : 10,
     is_player: isPlayer,
     conditions: Array.isArray(c.conditions) ? c.conditions.filter((cond): cond is string => typeof cond === 'string') : [],
+    hp_temp: typeof c.hp_temp === 'number' && Number.isFinite(c.hp_temp) ? Math.max(0, c.hp_temp) : undefined,
+    condition_rounds: isRecord(c.condition_rounds)
+      ? Object.fromEntries(Object.entries(c.condition_rounds).filter(([, rounds]) =>
+          rounds === null || (typeof rounds === 'number' && Number.isFinite(rounds))
+        )) as Combatant['condition_rounds']
+      : undefined,
     dex_mod: typeof c.dex_mod === 'number' && Number.isFinite(c.dex_mod) ? c.dex_mod : undefined,
+    turn_order: typeof c.turn_order === 'number' && Number.isFinite(c.turn_order) ? c.turn_order : undefined,
   };
 };
 
@@ -159,6 +267,7 @@ const sanitizeNPC = (npc: unknown): NPC | null => {
     disposition: disp,
     location: typeof npc.location === 'string' ? npc.location : '',
     secret_notes: secNotes,
+    statblock: sanitizeStatBlock(npc.statblock),
   };
 };
 
@@ -214,7 +323,18 @@ export function parseCampaign(raw: string): CampaignData {
     ? data.notes.map(sanitizeNote).filter((n): n is DMNote => n !== null)
     : [];
 
-  if (!combatants.length && !items.length && !npcs.length && !notes.length) {
+  const monsters = Array.isArray(data.monsters)
+    ? data.monsters.map(sanitizeMonster).filter((m): m is Monster => m !== null)
+    : [];
+  const spells = Array.isArray(data.spells)
+    ? data.spells.map(sanitizeSpell).filter((s): s is Spell => s !== null)
+    : [];
+  const party = Array.isArray(data.party)
+    ? data.party.map(sanitizePartyMember).filter((m): m is PartyMember => m !== null)
+    : [];
+
+  if (!combatants.length && !items.length && !npcs.length && !notes.length &&
+      !monsters.length && !spells.length && !party.length) {
     throw new Error('La campaña importada no contiene registros válidos.');
   }
 
@@ -232,11 +352,11 @@ export function parseCampaign(raw: string): CampaignData {
   return {
     combatants,
     items,
-    monsters: Array.isArray(data.monsters) ? (data.monsters as Monster[]) : [],
+    monsters,
     npcs,
-    spells: Array.isArray(data.spells) ? (data.spells as Spell[]) : [],
+    spells,
     notes,
-    party: Array.isArray(data.party) ? (data.party as PartyMember[]) : [],
+    party,
     auditLog,
     activeTab: typeof data.activeTab === 'string' ? data.activeTab : undefined,
     turnIndex: typeof data.turnIndex === 'number' && Number.isFinite(data.turnIndex) ? data.turnIndex : undefined,

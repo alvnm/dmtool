@@ -165,7 +165,7 @@ export const Toolbox: React.FC<ToolboxProps> = ({ onSaveNpc }) => {
         aria-label={open ? 'Cerrar herramientas del DM' : 'Abrir herramientas del DM (dados, sonidos, reglas, nombres y NPCs)'}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
-        className="btn fixed z-50 bottom-4 right-4 mb-[env(safe-area-inset-bottom)] w-14 h-14 rounded-full bg-gradient-to-br text-slate-950 shadow-xl shadow-amber-600/30 flex items-center justify-center border border-amber-400/60"
+        className="btn fixed z-50 bottom-4 right-4 mb-[env(safe-area-inset-bottom)] w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 shadow-xl shadow-amber-600/30 flex items-center justify-center border border-amber-400/60"
         title="Herramientas del DM: dados, sonidos, reglas, nombres y NPC al vuelo"
       >
         {open ? <X className="w-6 h-6" /> : <Dices className="w-7 h-7" />}
@@ -256,7 +256,7 @@ export const Toolbox: React.FC<ToolboxProps> = ({ onSaveNpc }) => {
                         onClick={() => doRoll(`1d${sides}`)}
                         title={`Tira 1d${sides}`}
                         aria-label={`Tirar 1d${sides}`}
-                        className="btn text-micro px-3 py-2 rounded-md text-amber-300 bg-gradient-to-b border border-dungeon-600 shadow-[0_2px_0_#07080b,0_5px_10px_rgba(0,0,0,0.45)] hover:text-amber-200 active:translate-y-[2px] active:shadow-[0_0px_0_#07080b,0_2px_5px_rgba(0,0,0,0.4)]"
+                        className="btn text-micro px-3 py-2 rounded-md text-amber-300 bg-gradient-to-b from-dungeon-800 to-dungeon-950 border border-dungeon-600 shadow-[0_2px_0_#07080b,0_5px_10px_rgba(0,0,0,0.45)] hover:text-amber-200 active:translate-y-[2px] active:shadow-[0_0px_0_#07080b,0_2px_5px_rgba(0,0,0,0.4)]"
                       >
                         1d{sides}
                       </button>
@@ -287,7 +287,7 @@ export const Toolbox: React.FC<ToolboxProps> = ({ onSaveNpc }) => {
                         onClick={() => doRoll(n)}
                         title={`Tira ${n}`}
                         aria-label={`Tirar ${n}`}
-                        className="btn text-micro px-3 py-2 rounded-md text-amber-300 bg-gradient-to-b border border-amber-500/40 shadow-[0_2px_0_rgba(0,0,0,0.5),0_5px_10px_rgba(0,0,0,0.35)] hover:text-amber-200 active:translate-y-[2px] active:shadow-[0_0px_0_rgba(0,0,0,0.5),0_2px_5px_rgba(0,0,0,0.3)]"
+                        className="btn text-micro px-3 py-2 rounded-md text-amber-300 bg-gradient-to-b from-amber-950 to-dungeon-950 border border-amber-500/40 shadow-[0_2px_0_rgba(0,0,0,0.5),0_5px_10px_rgba(0,0,0,0.35)] hover:text-amber-200 active:translate-y-[2px] active:shadow-[0_0px_0_rgba(0,0,0,0.5),0_2px_5px_rgba(0,0,0,0.3)]"
                       >
                         {n}
                       </button>

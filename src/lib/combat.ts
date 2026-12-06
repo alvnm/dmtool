@@ -49,16 +49,19 @@ export function monsterToCombatant(monster: Monster): Combatant {
 
 /** NPC -> combatiente (PV y CA por defecto razonables; el DM los ajusta). */
 export function npcToCombatant(npc: NPC): Combatant {
+  const statblock = npc.statblock;
+  const dex = statblock ? abilityMod(statblock.stats.dex) : 0;
+  const hpMax = statblock?.hp_max ?? 12;
   return {
     id: newLocalId('comb'),
     name: npc.name,
-    initiative: rollD20(0),
-    hp_current: 12,
-    hp_max: 12,
-    ac: 12,
+    initiative: rollD20(dex),
+    hp_current: hpMax,
+    hp_max: hpMax,
+    ac: statblock?.ac ?? 12,
     is_player: false,
     conditions: [],
     condition_rounds: {},
-    dex_mod: 0,
+    dex_mod: dex,
   };
 }

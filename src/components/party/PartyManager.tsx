@@ -4,6 +4,9 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Users, Plus, Shield, Eye, Heart, Swords, Trash2, Edit2, Skull, Coins, Package, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { Combatant, InventoryItem, PartyMember } from '@/types';
+import { readStorage, writeStorage } from '@/lib/usePersistentState';
+import { sortCombatantsPreservingTurn } from '@/lib/combatOrdering';
+import { getHpPercent } from '@/lib/health';
 import { useToast } from '@/components/Toast';
 
 export type { PartyMember };
@@ -178,7 +181,14 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
       is_player: true,
       conditions: [],
     };
-    onUpdateCombatants([...combatants, newCombatant]);
+    const activeIndex = readStorage<number>('turn-index', 0);
+    const activeId = combatants[activeIndex]?.id;
+    const { combatants: updated, turnIndex } = sortCombatantsPreservingTurn(
+      [...combatants, newCombatant],
+      activeId,
+    );
+    onUpdateCombatants(updated);
+    writeStorage('turn-index', turnIndex);
     toast.success(`«${m.name}» añadido a la lista de iniciativa.`);
   };
 
@@ -235,7 +245,7 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
               const equippedItems = carriedItems.filter(i => i.equipped);
               const isExpanded = expandedInventoryId === m.id;
               const hpPercent = live
-                ? Math.max(0, Math.min(100, Math.round((live.hp_current / live.hp_max) * 100)))
+                ? getHpPercent(live.hp_current, live.hp_max)
                 : 100;
 
               return (

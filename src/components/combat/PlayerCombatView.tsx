@@ -12,6 +12,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Swords, Shield, Heart, Wifi, WifiOff, Loader2, Users } from 'lucide-react';
 import { CONDITION_ICONS } from '@/lib/conditions';
+import { getHpPercent } from '@/lib/health';
 import {
   openCombatChannel,
   COMBAT_SYNC_EVENT,
@@ -236,7 +237,7 @@ export default function PlayerCombatView() {
               const hpPercent =
                 c.hp_current === null
                   ? 100
-                  : Math.max(0, Math.min(100, Math.round((c.hp_current / c.hp_max) * 100)));
+                  : getHpPercent(c.hp_current, c.hp_max);
               return (
                 <li
                   key={c.id}

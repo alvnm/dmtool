@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { QuickNotes } from './QuickNotes';
 import { Combatant, InventoryItem, Monster, NPC, PartyMember, Spell, DMNote, AuditLogEntry } from '@/types';
+import { getHpPercent } from '@/lib/health';
 
 interface DmDashboardProps {
   combatants: Combatant[];
@@ -227,7 +228,7 @@ export const DmDashboard: React.FC<DmDashboardProps> = ({
               <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                 <AnimatePresence initial={false}>
                   {combatants.map((c, i) => {
-                    const hpPercent = Math.max(0, Math.min(100, Math.round((c.hp_current / c.hp_max) * 100)));
+                    const hpPercent = getHpPercent(c.hp_current, c.hp_max);
                     const defeated = c.hp_current <= 0;
 
                     return (
