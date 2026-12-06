@@ -42,32 +42,11 @@ export function LoginForm() {
     event.preventDefault();
     setError(null);
     setInfo(null);
+    const website = String(new FormData(event.currentTarget).get('website') ?? '');
 
     if (mode === 'signup' && password !== confirmPassword) {
       setError('Las contraseñas no coinciden.');
       return;
-    }
-
-    if (mode === 'signup') {
-      const allowedDomains = [
-        'gmail.com',
-        'googlemail.com',
-        'yahoo.com',
-        'yahoo.es',
-        'hotmail.com',
-        'hotmail.es',
-        'outlook.com',
-        'outlook.es',
-        'live.com',
-        'icloud.com',
-        'proton.me',
-        'protonmail.com',
-      ];
-      const domain = email.trim().toLowerCase().split('@')[1];
-      if (!domain || !allowedDomains.includes(domain)) {
-        setError('El correo debe pertenecer a un proveedor reconocido (ej: gmail.com, yahoo.com, outlook.com, hotmail.com).');
-        return;
-      }
     }
 
     setLoading(true);
@@ -80,7 +59,7 @@ export function LoginForm() {
         body: JSON.stringify({
           email: email.trim(),
           password,
-          website: '', // honeypot: debe permanecer vacío
+          website,
           formTime: Date.now() - formTime.current,
         }),
       });
@@ -153,8 +132,6 @@ export function LoginForm() {
             type="text"
             tabIndex={-1}
             autoComplete="off"
-            value=""
-            onChange={(e) => e.target.value}
           />
         </div>
 

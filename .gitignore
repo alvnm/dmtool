@@ -1,3 +1,6 @@
+# local scratch work and temporary audit artifacts
+/.scratch/
+
 # dependencies
 /node_modules
 /.pnp
