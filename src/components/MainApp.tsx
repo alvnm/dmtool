@@ -35,6 +35,7 @@ const InventoryTracker = dynamic(() => import('@/components/inventory/InventoryT
 const MonsterCompendium = dynamic(() => import('@/components/monsters/MonsterCompendium').then(m => m.MonsterCompendium), { loading: TabLoadingFallback });
 const NpcManager = dynamic(() => import('@/components/npcs/NpcManager').then(m => m.NpcManager), { loading: TabLoadingFallback });
 const Spellbook = dynamic(() => import('@/components/spells/Spellbook').then(m => m.Spellbook), { loading: TabLoadingFallback });
+const BookLibrary = dynamic(() => import('@/components/books/BookLibrary').then(m => m.BookLibrary), { ssr: false, loading: TabLoadingFallback });
 const PartyManager = dynamic(() => import('@/components/party/PartyManager').then(m => m.PartyManager), { loading: TabLoadingFallback });
 const TreasureGenerator = dynamic(() => import('@/components/treasure/TreasureGenerator').then(m => m.TreasureGenerator), { loading: TabLoadingFallback });
 const Toolbox = dynamic(() => import('@/components/tools/Toolbox').then(m => m.Toolbox), { ssr: false });
@@ -153,6 +154,7 @@ export default function MainApp() {
     { id: 'npcs', label: t('npcs'), icon: Users, group: 'party' },
     { id: 'monsters', label: t('monsters'), icon: Skull, group: 'content' },
     { id: 'spells', label: t('spells'), icon: BookOpen, group: 'content' },
+    { id: 'books', label: t('books'), icon: BookOpen, group: 'content' },
     { id: 'inventory', label: t('inventory'), icon: Backpack, group: 'loot' },
     { id: 'treasure', label: t('treasure'), icon: Gift, group: 'loot' },
   ];
@@ -197,6 +199,8 @@ export default function MainApp() {
         return <NpcManager npcs={npcs} onUpdateNpcs={setNpcs} />;
       case 'spells':
         return <Spellbook spells={spells} onUpdateSpells={setSpells} />;
+      case 'books':
+        return <BookLibrary />;
       case 'party':
         return (
           <PartyManager

@@ -10,7 +10,7 @@ import { Combatant, DMNote, InventoryItem, Monster, NPC, Spell } from '@/types';
 
 export type PaletteTabId =
   | 'dashboard' | 'initiative' | 'inventory' | 'monsters'
-  | 'npcs' | 'spells' | 'party' | 'treasure';
+  | 'npcs' | 'spells' | 'books' | 'party' | 'treasure';
 
 export interface PaletteTarget {
   /** Identificador único del resultado (para la tecla React y el índice activo). */
@@ -50,6 +50,7 @@ const TAB_TARGETS: Array<Omit<PaletteTarget, 'key'>> = [
   { label: 'Bestiario', hint: 'Buscar monstruos', group: 'Secciones', icon: Skull, tab: 'monsters' },
   { label: 'NPCs', hint: 'Fichas y secretos', group: 'Secciones', icon: Users, tab: 'npcs' },
   { label: 'Grimorio', hint: 'Conjuros', group: 'Secciones', icon: BookOpen, tab: 'spells' },
+  { label: 'Biblioteca', hint: 'Leer reglas y libros PDF', group: 'Secciones', icon: BookOpen, tab: 'books' },
   { label: 'Grupo de jugadores', hint: 'CA, percepción pasiva y HP', group: 'Secciones', icon: UserCheck, tab: 'party' },
   { label: 'Generador de tesoros', hint: 'Botín al vuelo', group: 'Secciones', icon: Gift, tab: 'treasure' },
 ];

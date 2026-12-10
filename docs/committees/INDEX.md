@@ -4,7 +4,7 @@ Registro cronológico de actas para coordinar trabajo y decisiones entre agentes
 
 | Fecha | Tema / Acta | Estado | Resumen |
 |-------|-------------|--------|---------|
-| - | *(Sin actas registradas)* | - | Directorio inicializado. |
+| 2026-12-09 | [Biblioteca y lector de PDF](minutes/2026-12-09-biblioteca-pdf.md) | Aprobado | SRD abiertos predeterminados, lector PDF y carga local en IndexedDB. |
 
 ---
 
