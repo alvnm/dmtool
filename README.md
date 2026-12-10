@@ -1,55 +1,81 @@
-# DM Companion 🎲
+# DM Companion
 
-Aplicación web para Dungeon Masters: panel global con acceso rápido a Rastreador de Iniciativa, Inventario y Tesoro, Compendio de Monstruos, Gestor de NPCs y Grimorio de Hechizos de D&D 5e.
+Asistente de mesa para dirigir D&D 5e desde el navegador. Reúne en una sola pantalla lo que normalmente anda repartido entre hojas de cálculo, PDFs y notas: iniciativa con temporizadores, inventario y oro del grupo, bestiario SRD, fichas de PNJ, grimorio, generador de tesoros, notas de sesión y una biblioteca para consultar los manuales sin salir de la app.
 
-## Stack
+Está pensada para la mesa, muchas veces desde una tablet con mala conexión. Funciona como PWA instalable, guarda la campaña en el navegador y sigue abriendo la interfaz sin red. Si conectas Supabase, esa misma campaña se sincroniza entre dispositivos y los jugadores pueden seguir el combate en vivo desde `/combat` con un enlace compartido. La interfaz está en español e inglés, con tema oscuro y tema pergamino.
 
-- **Next.js 14** (App Router) + **React 18**
-- **Tailwind CSS 3**
-- **Supabase** (opcional: sincronización en la nube; sin configurar funciona en modo local con datos demo)
+## Qué hay dentro
 
-## Desarrollo local
+| Herramienta | Para qué sirve |
+| --- | --- |
+| Panel | Resumen de la sesión: iniciativa activa, PNJ, notas y accesos rápidos. |
+| Iniciativa | Turnos, iniciativa, PG y condiciones, con temporizadores que descuentan rondas. |
+| Grupo | Personajes jugadores, niveles y estado del grupo. |
+| PNJ | Fichas de PNJ con generador de nombres y trasfondo. |
+| Bestiario | Monstruos del SRD con búsqueda y filtro por CR; se pueden enviar al combate. |
+| Grimorio | Hechizos con búsqueda, filtro por nivel y escuela, y conjuros propios. |
+| Biblioteca | Manuales y aventuras para leer dentro de la app. |
+| Inventario | Objetos, oro y asignación entre personajes. |
+| Tesoros | Botín y objetos mágicos por tramo de nivel, con tirada afortunada opcional. |
+| Herramientas | Dados, nombres aleatorios, reglas rápidas y efectos de sonido. |
+
+La biblioteca tiene dos fuentes. Los PDF que subes se quedan en tu navegador, en IndexedDB, y nunca se envían a un servidor. Los manuales de la carpeta compartida de Google Drive se leen directamente desde Drive a través de un proxy propio; los libros grandes, que Drive ya no puede previsualizar, se abren con un visor PDF.js incluido en la app.
+
+Tres atajos que conviene conocer: `Ctrl/Cmd + K` abre el buscador global, `Ctrl/Cmd + S` descarga un respaldo JSON de la campaña y el modo Focus oculta las barras para aprovechar toda la pantalla en la mesa.
+
+## Puesta en marcha
+
+Necesitas Node 18.17 o superior.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abre http://localhost:3000
+La app queda en http://localhost:3000. Sin variables de entorno arranca en modo local: datos de ejemplo, almacenamiento del navegador y ninguna llamada a la nube.
 
 ## Conectar Supabase (opcional)
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
-2. Ejecuta el contenido de `supabase/schema.sql` en el SQL Editor de tu proyecto.
-3. Copia `.env.local.example` a `.env.local` y completa:
+2. Ejecuta `supabase/schema.sql` en el SQL Editor del proyecto. Crea las tablas de campaña, monstruos, hechizos, PNJ, objetos, encuentros, combatientes y notas, con RLS y datos de ejemplo.
+3. Copia `.env.local.example` a `.env.local` y completa la URL y la clave anon del proyecto:
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=https://TU-PROYECTO.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=TU-ANON-KEY
+NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-anon-key
 ```
 
-Sin estas variables, la app arranca en **Modo Local (Demo)** con datos de ejemplo en memoria.
+Con esas dos variables la app pasa a pedir sesión, sincroniza la campaña y expone la vista de combate para jugadores.
 
-## Despliegue en Vercel
+## Despliegue
 
-1. Sube este repositorio a GitHub.
-2. En [vercel.com](https://vercel.com), importa el repositorio (Vercel detecta Next.js automáticamente).
-3. Configura las variables de entorno (opcional, para Supabase):
+El proyecto está preparado para Vercel. Importa el repositorio, añade las variables de Supabase si las vas a usar y despliega; cada `git push` a `main` publica una versión nueva. `prebuild` copia el worker de PDF.js a `public/`, así que el visor de la biblioteca funciona sin pasos manuales.
 
-   | Variable | Valor |
-   |---|---|
-   | `NEXT_PUBLIC_SUPABASE_URL` | URL de tu proyecto Supabase |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave anon/public de Supabase |
-
-4. Despliega. Cada `git push` a `main` genera un nuevo despliegue de producción.
-
-## Estructura
+## Mapa del código
 
 ```
 src/
-├── app/            # Layout y página principal (App Router)
-├── components/     # UI por módulo (dashboard, iniciativa, inventario, monstruos, NPCs, hechizos)
-├── lib/            # Cliente de Supabase y datos de ejemplo
-└── types/          # Tipos de dominio (D&D 5e)
-supabase/schema.sql # Esquema de base de datos con RLS y datos seed
+  app/          rutas: página principal, /combat, /login y API
+  components/   una carpeta por herramienta
+  lib/          dominio, sincronización, seguridad y almacenamiento
+  types/        tipos de D&D 5e
+supabase/       esquema SQL y migraciones
+tests/          pruebas con node:test
+docs/           estándares, notas para agentes y actas de decisiones
+public/         iconos, manifest y service worker
+scripts/        utilidades de build y mantenimiento
 ```
+
+Las herramientas pesadas se cargan con `next/dynamic` solo al abrir su pestaña. El cliente de Supabase, la lógica de campaña y los datos de ejemplo viven en `src/lib`; la UI no habla con la base de datos directamente.
+
+## Comprobaciones
+
+```bash
+npm run typecheck
+npm test
+npm run lint
+```
+
+También hay `npm run secrets:scan` para buscar credenciales filtradas y `npm run audit:deps` para revisar vulnerabilidades altas en dependencias.
+
+Las decisiones que afectan a varios módulos se registran como actas en `docs/committees/`; los criterios de rendimiento, accesibilidad y UX están en `docs/agents/standards.md`.
