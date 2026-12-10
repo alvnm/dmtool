@@ -9,14 +9,14 @@ const transpiled = ts.transpileModule(source, {
 }).outputText;
 const booksModule = await import(`data:text/javascript;base64,${Buffer.from(transpiled).toString('base64')}`);
 
-test('la biblioteca ofrece por defecto los SRD oficiales en español', () => {
-  assert.ok(booksModule, 'debe existir el módulo de la biblioteca');
-  const ids = booksModule.DEFAULT_BOOKS.map(book => book.id);
-  assert.deepEqual(ids, ['srd-5-2-1-es', 'srd-5-1-es']);
-  for (const book of booksModule.DEFAULT_BOOKS) {
-    assert.match(book.url, /^https:\/\/media\.dndbeyond\.com\/.*\.pdf$/);
-    assert.equal(book.license, 'CC BY 4.0');
-  }
+test('la biblioteca usa como fuente predeterminada la carpeta compartida de Drive', () => {
+  assert.equal(booksModule.DEFAULT_BOOKS.length, 1);
+  const [book] = booksModule.DEFAULT_BOOKS;
+  assert.equal(book.id, 'drive-shared-library');
+  assert.match(book.url, /^https:\/\/drive\.google\.com\/embeddedfolderview\?/);
+  assert.match(book.url, /1nOvrMp_12WS0SOxtbLuo-AAL7YgMV19N/);
+  assert.doesNotMatch(book.url, /dndbeyond\.com/i);
+  assert.doesNotMatch(book.url, /media\.dndbeyond\.com/i);
 });
 
 test('acepta solo PDFs no vacíos de hasta el límite local', () => {

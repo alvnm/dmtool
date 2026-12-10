@@ -13,27 +13,17 @@ export interface DefaultBook {
   title: string;
   edition: string;
   url: string;
-  license: 'CC BY 4.0';
   source: string;
 }
 
-/** Referencias básicas de D&D publicadas bajo licencia Creative Commons. */
+/** Biblioteca predeterminada en Drive, compartida con los usuarios de la app. */
 export const DEFAULT_BOOKS: DefaultBook[] = [
   {
-    id: 'srd-5-2-1-es',
-    title: 'Reglas básicas (SRD 5.2.1, español)',
-    edition: 'Reglas 2024 / 5.5e',
-    url: 'https://media.dndbeyond.com/compendium-images/srd/5.2/SP_SRD_CC_v5.2.1.pdf',
-    license: 'CC BY 4.0',
-    source: 'https://www.dndbeyond.com/srd',
-  },
-  {
-    id: 'srd-5-1-es',
-    title: 'Reglas básicas (SRD 5.1, español)',
-    edition: 'Reglas 2014 / 5e',
-    url: 'https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1_ES.pdf',
-    license: 'CC BY 4.0',
-    source: 'https://www.dndbeyond.com/srd',
+    id: 'drive-shared-library',
+    title: 'Biblioteca de D&D en Google Drive',
+    edition: '3E / 3.5E · 4ta · 5ta · 5.5E',
+    url: 'https://drive.google.com/embeddedfolderview?id=1nOvrMp_12WS0SOxtbLuo-AAL7YgMV19N#list',
+    source: 'https://drive.google.com/drive/folders/1nOvrMp_12WS0SOxtbLuo-AAL7YgMV19N',
   },
 ];
 

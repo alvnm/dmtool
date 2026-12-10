@@ -4,7 +4,8 @@ Registro cronológico de actas para coordinar trabajo y decisiones entre agentes
 
 | Fecha | Tema / Acta | Estado | Resumen |
 |-------|-------------|--------|---------|
-| 2026-12-09 | [Biblioteca y lector de PDF](minutes/2026-12-09-biblioteca-pdf.md) | Aprobado | SRD abiertos predeterminados, lector PDF y carga local en IndexedDB. |
+| 2026-12-09 | [Biblioteca y lector de PDF](minutes/2026-12-09-biblioteca-pdf.md) | Aprobado | Sección de biblioteca, lectura de PDF y carga local en IndexedDB. |
+| 2026-12-09 | [Biblioteca predeterminada desde Google Drive](minutes/2026-12-09-drive-como-fuente.md) | Aprobado | Drive reemplaza a D&D Beyond como fuente predeterminada. |
 
 ---
 

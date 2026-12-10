@@ -126,7 +126,7 @@ export const BookLibrary: React.FC = () => {
           <p className="text-xs uppercase tracking-[0.2em] text-amber-400 font-bold">Biblioteca del DM</p>
           <h1 id="books-heading" className="mt-1 font-serif text-3xl font-bold text-slate-100">Libros y reglas</h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-400">
-            Lee las reglas básicas incluidas o agrega tus propios PDF. Los archivos que subas se guardan solo en este navegador.
+            Lee los libros de tu Drive compartido o agrega tus propios PDF. Los archivos que subas se guardan solo en este navegador.
           </p>
         </div>
         <div>
@@ -152,7 +152,7 @@ export const BookLibrary: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dungeon-700 bg-dungeon-900/70 px-4 py-3 text-xs leading-5 text-slate-300">
         <p className="max-w-3xl">
-          Para importar desde Google Drive, descarga el PDF y súbelo aquí. La conexión directa requiere configurar Google Picker y OAuth; los archivos importados se guardan solo en este navegador y no se comparten con otros usuarios.
+          La biblioteca predeterminada se muestra directamente desde Google Drive y conserva los permisos de la carpeta. Los PDF que subas a «Mis libros» se guardan solo en este navegador.
         </p>
         <a
           href="https://drive.google.com/drive/folders/1nOvrMp_12WS0SOxtbLuo-AAL7YgMV19N"
@@ -160,15 +160,15 @@ export const BookLibrary: React.FC = () => {
           rel="noreferrer"
           className="btn btn-secondary flex min-h-10 shrink-0 items-center gap-2 px-3 text-xs"
         >
-          Abrir carpeta de Drive <ExternalLink className="h-3.5 w-3.5" />
+          Abrir carpeta completa <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <section className="card space-y-4" aria-labelledby="default-books-heading">
           <div>
-            <h2 id="default-books-heading" className="font-serif text-xl font-bold text-amber-300">Reglas básicas incluidas</h2>
-            <p className="mt-1 text-xs text-slate-400">Referencias oficiales abiertas para todos los usuarios (Creative Commons CC BY 4.0).</p>
+            <h2 id="default-books-heading" className="font-serif text-xl font-bold text-amber-300">Biblioteca predeterminada</h2>
+            <p className="mt-1 text-xs text-slate-400">Libros del Drive compartido, disponibles para todos mientras se mantengan sus permisos.</p>
           </div>
           <div className="space-y-2">
             {DEFAULT_BOOKS.map(book => (
@@ -176,25 +176,25 @@ export const BookLibrary: React.FC = () => {
                 <BookOpen className="h-5 w-5 shrink-0 text-amber-400" />
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-sm font-semibold text-slate-100">{book.title}</h3>
-                  <p className="text-xs text-slate-500">{book.edition} · {book.license}</p>
+                  <p className="text-xs text-slate-500">{book.edition} · Google Drive</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => readDefaultBook(book)}
                   className="btn btn-secondary flex min-h-10 items-center gap-2 px-3 text-xs"
                 >
-                  <BookOpen className="h-4 w-4" /> Leer
+                  <BookOpen className="h-4 w-4" /> Ver libros
                 </button>
               </article>
             ))}
           </div>
           <a
-            href="https://www.dndbeyond.com/srd"
+            href={DEFAULT_BOOKS[0].source}
             target="_blank"
             rel="noreferrer"
             className="inline-flex min-h-10 items-center gap-1.5 text-xs text-amber-400 underline decoration-amber-500/40 underline-offset-4 hover:text-amber-300"
           >
-            Fuente y licencia oficial <ExternalLink className="h-3.5 w-3.5" />
+            Abrir carpeta en Drive <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </section>
 
