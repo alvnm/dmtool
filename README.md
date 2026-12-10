@@ -4,6 +4,8 @@ Asistente de mesa para dirigir D&D 5e desde el navegador. Reúne en una sola pan
 
 Está pensada para la mesa, muchas veces desde una tablet con mala conexión. Funciona como PWA instalable, guarda la campaña en el navegador y sigue abriendo la interfaz sin red. Si conectas Supabase, esa misma campaña se sincroniza entre dispositivos y los jugadores pueden seguir el combate en vivo desde `/combat` con un enlace compartido. La interfaz está en español e inglés, con tema oscuro y tema pergamino.
 
+![Panel de DM Companion con la iniciativa activa, el grupo y las notas de la sesión](docs/images/dashboard.png)
+
 ## Qué hay dentro
 
 | Herramienta | Para qué sirve |
