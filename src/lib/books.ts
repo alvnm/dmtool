@@ -111,6 +111,35 @@ export const DRIVE_BOOK_ROOT: DriveFolderNode = {
   ],
 };
 
+export interface DriveBookFile {
+  id: string;
+  name: string;
+  kind: 'drive' | 'document' | 'presentation' | 'spreadsheet';
+}
+
+export function driveFilePreviewUrl(file: DriveBookFile): string {
+  if (file.kind === 'document') {
+    return `https://docs.google.com/document/d/${encodeURIComponent(file.id)}/preview`;
+  }
+  if (file.kind === 'presentation') {
+    return `https://docs.google.com/presentation/d/${encodeURIComponent(file.id)}/preview`;
+  }
+  if (file.kind === 'spreadsheet') {
+    return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(file.id)}/preview`;
+  }
+  return `https://drive.google.com/file/d/${encodeURIComponent(file.id)}/preview`;
+}
+
+/** Los PDF se leen con el visor propio: Drive no previsualiza los libros grandes. */
+export function isDrivePdfFile(file: DriveBookFile): boolean {
+  return file.name.toLowerCase().endsWith('.pdf');
+}
+
+/** URL interna del proxy que entrega el PDF desde Drive (mismo origen, con Range). */
+export function drivePdfStreamUrl(fileId: string): string {
+  return `/api/books/drive?id=${encodeURIComponent(fileId)}`;
+}
+
 export function findDriveFolderPath(folderId: string): DriveFolderNode[] | null {
   const search = (folder: DriveFolderNode, parents: DriveFolderNode[]): DriveFolderNode[] | null => {
     const path = [...parents, folder];

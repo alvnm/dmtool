@@ -3,6 +3,9 @@
 
 # dependencies
 /node_modules
+
+# Worker de PDF.js: lo genera scripts/copy-pdf-worker.mjs en predev/prebuild.
+/public/pdf.worker.min.js
 /.pnp
 .pnp.js
 

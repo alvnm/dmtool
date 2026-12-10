@@ -3,7 +3,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight, ExternalLink, FileText, FolderOpen, Loader2, Trash2, Upload } from 'lucide-react';
 import { useToast } from '@/components/Toast';
-import { DRIVE_BOOK_ROOT, driveFolderUrl, findDriveFolderPath, hasPdfSignature, MAX_BOOK_FILE_BYTES, validateBookFile, type DriveFolderNode } from '@/lib/books';
+import { DRIVE_BOOK_ROOT, driveFilePreviewUrl, driveFolderUrl, drivePdfStreamUrl, findDriveFolderPath, hasPdfSignature, isDrivePdfFile, MAX_BOOK_FILE_BYTES, validateBookFile, type DriveBookFile, type DriveFolderNode } from '@/lib/books';
+import driveBookFiles from '@/data/driveBookFiles.json';
+import { DrivePdfReader } from '@/components/books/DrivePdfReader';
 import {
   deleteStoredBook,
   getStoredBook,
@@ -16,8 +18,10 @@ interface SelectedBook {
   id: string;
   title: string;
   url: string;
+  kind: 'drive-folder' | 'drive-file' | 'drive-pdf' | 'upload';
 }
 
+const DRIVE_FILES_BY_FOLDER = driveBookFiles as Record<string, DriveBookFile[]>;
 const formatSize = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 export const BookLibrary: React.FC = () => {
@@ -31,6 +35,7 @@ export const BookLibrary: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const currentDriveFolder = drivePath[drivePath.length - 1] ?? DRIVE_BOOK_ROOT;
+  const currentDriveFiles = DRIVE_FILES_BY_FOLDER[currentDriveFolder.id] ?? [];
 
   const revokeCurrentUrl = useCallback(() => {
     if (objectUrlRef.current) {
@@ -58,8 +63,21 @@ export const BookLibrary: React.FC = () => {
     revokeCurrentUrl();
     const folder = path[path.length - 1];
     setDrivePath(path);
-    setShowDriveContents(folder.children.length === 0);
-    setSelectedBook({ id: folder.id, title: folder.name, url: driveFolderUrl(folder.id) });
+    setShowDriveContents(false);
+    setSelectedBook({ id: folder.id, title: folder.name, url: driveFolderUrl(folder.id), kind: 'drive-folder' });
+  };
+
+  const readDriveFile = (file: DriveBookFile) => {
+    revokeCurrentUrl();
+    setShowDriveContents(false);
+    // Los PDF grandes no tienen vista previa en Drive: se leen con PDF.js.
+    const pdf = isDrivePdfFile(file);
+    setSelectedBook({
+      id: file.id,
+      title: file.name,
+      url: pdf ? drivePdfStreamUrl(file.id) : driveFilePreviewUrl(file),
+      kind: pdf ? 'drive-pdf' : 'drive-file',
+    });
   };
 
   const readUploadedBook = async (book: StoredBookSummary) => {
@@ -73,7 +91,8 @@ export const BookLibrary: React.FC = () => {
       revokeCurrentUrl();
       const url = URL.createObjectURL(blob);
       objectUrlRef.current = url;
-      setSelectedBook({ id: book.id, title: book.name, url });
+      setShowDriveContents(false);
+      setSelectedBook({ id: book.id, title: book.name, url, kind: 'upload' });
     } catch (err) {
       error(err instanceof Error ? err.message : 'No se pudo abrir el libro.');
     }
@@ -161,7 +180,7 @@ export const BookLibrary: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dungeon-700 bg-dungeon-900/70 px-4 py-3 text-xs leading-5 text-slate-300">
         <p className="max-w-3xl">
-          Usa las tarjetas de carpetas para navegar dentro de la app. Los enlaces propios del visor de Google Drive abren otra pestaña; aquí puedes recorrer las carpetas con la ruta de navegación.
+          Usa las tarjetas para navegar carpetas y el listado para abrir archivos dentro del lector. Los PDF se muestran con el visor de la app, así que también abren los libros grandes que Drive no puede previsualizar. El índice refleja los archivos detectados en la última actualización.
         </p>
         <a
           href={`https://drive.google.com/drive/folders/${currentDriveFolder.id}`}
@@ -213,19 +232,48 @@ export const BookLibrary: React.FC = () => {
             </div>
           ) : (
             <p className="rounded-lg border border-dashed border-dungeon-700 px-3 py-4 text-center text-xs text-slate-500">
-              Esta carpeta no contiene más subcarpetas. Su contenido se muestra abajo.
+              Esta carpeta no contiene más subcarpetas.
             </p>
           )}
 
-          {currentDriveFolder.children.length > 0 && (
+          {selectedBook?.kind === 'drive-folder' && (
             <button
               type="button"
               onClick={() => setShowDriveContents(value => !value)}
               className="btn btn-secondary min-h-10 px-3 text-xs"
             >
-              {showDriveContents ? 'Ocultar' : 'Ver'} contenido original de esta carpeta
+              {showDriveContents ? 'Ocultar' : 'Ver'} vista original de Drive
             </button>
           )}
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-slate-200">Archivos de esta carpeta</h3>
+              <span className="text-xs text-slate-500">{currentDriveFiles.length}</span>
+            </div>
+            {currentDriveFiles.length > 0 ? (
+              <ul className="max-h-72 space-y-2 overflow-y-auto overscroll-contain pr-1">
+                {currentDriveFiles.map(file => (
+                  <li key={file.id}>
+                    <button
+                      type="button"
+                      onClick={() => readDriveFile(file)}
+                      className="btn btn-secondary flex min-h-11 w-full min-w-0 items-center gap-3 px-3 py-2 text-left"
+                      aria-label={`Abrir ${file.name} dentro de la aplicación`}
+                    >
+                      <FileText className="h-4 w-4 shrink-0 text-slate-400" />
+                      <span className="min-w-0 flex-1 truncate text-xs">{file.name}</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="rounded-lg border border-dashed border-dungeon-700 px-3 py-4 text-center text-xs text-slate-500">
+                No se encontraron archivos en el índice de esta carpeta. Usa «Abrir carpeta en Drive» para consultar el contenido actualizado.
+              </p>
+            )}
+          </div>
         </section>
 
         <section className="card space-y-4" aria-labelledby="uploaded-books-heading">
@@ -276,7 +324,7 @@ export const BookLibrary: React.FC = () => {
         </section>
       </div>
 
-      {selectedBook && (showDriveContents || Boolean(objectUrlRef.current)) && (
+      {selectedBook && (selectedBook.kind !== 'drive-folder' || showDriveContents) && (
         <section className="overflow-hidden rounded-xl border border-dungeon-700 bg-dungeon-900" aria-label={`Lector: ${selectedBook.title}`}>
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-dungeon-800 px-4 py-3">
             <h2 className="min-w-0 flex-1 truncate font-serif font-bold text-slate-100">{selectedBook.title}</h2>
@@ -292,6 +340,7 @@ export const BookLibrary: React.FC = () => {
               type="button"
               onClick={() => {
                 revokeCurrentUrl();
+                setShowDriveContents(false);
                 setSelectedBook(null);
               }}
               className="btn btn-secondary min-h-10 px-3 text-xs"
@@ -299,12 +348,16 @@ export const BookLibrary: React.FC = () => {
               Cerrar
             </button>
           </header>
-          <iframe
-            key={selectedBook.id}
-            title={`Lector de ${selectedBook.title}`}
-            src={selectedBook.url}
-            className="h-[70vh] min-h-[420px] w-full bg-white sm:min-h-[560px]"
-          />
+          {selectedBook.kind === 'drive-pdf' ? (
+            <DrivePdfReader fileId={selectedBook.id} title={selectedBook.title} />
+          ) : (
+            <iframe
+              key={selectedBook.id}
+              title={`Lector de ${selectedBook.title}`}
+              src={selectedBook.url}
+              className="h-[70vh] min-h-[420px] w-full bg-white sm:min-h-[560px]"
+            />
+          )}
         </section>
       )}
     </section>

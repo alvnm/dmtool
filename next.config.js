@@ -17,7 +17,9 @@ const csp = [
   "img-src 'self' blob: data: https://*.supabase.co",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
-  "frame-src 'self' blob: https://drive.google.com",
+  "frame-src 'self' blob: https://drive.google.com https://docs.google.com",
+  // PDF.js procesa los libros grandes en un worker del propio origen.
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
