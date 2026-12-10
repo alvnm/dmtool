@@ -9,14 +9,21 @@ const transpiled = ts.transpileModule(source, {
 }).outputText;
 const booksModule = await import(`data:text/javascript;base64,${Buffer.from(transpiled).toString('base64')}`);
 
-test('la biblioteca usa como fuente predeterminada la carpeta compartida de Drive', () => {
-  assert.equal(booksModule.DEFAULT_BOOKS.length, 1);
-  const [book] = booksModule.DEFAULT_BOOKS;
-  assert.equal(book.id, 'drive-shared-library');
-  assert.match(book.url, /^https:\/\/drive\.google\.com\/embeddedfolderview\?/);
-  assert.match(book.url, /1nOvrMp_12WS0SOxtbLuo-AAL7YgMV19N/);
-  assert.doesNotMatch(book.url, /dndbeyond\.com/i);
-  assert.doesNotMatch(book.url, /media\.dndbeyond\.com/i);
+test('presenta las ediciones del Drive como carpetas predeterminadas', () => {
+  assert.equal(booksModule.DRIVE_BOOK_ROOT.name, 'DnD Libros');
+  assert.deepEqual(
+    booksModule.DRIVE_BOOK_ROOT.children.map(folder => folder.name),
+    ['3E y 3.5E', '4ta Edición', '5.5 E', '5ta Edicion'],
+  );
+});
+
+test('permite resolver la carpeta Escenciales como ruta de navegación interna en Drive', () => {
+  const path = booksModule.findDriveFolderPath('1_5Bt2CSk9XuJJI85zlaE5Hc-7rZCV770');
+  assert.deepEqual(path.map(folder => folder.name), ['DnD Libros', '5ta Edicion', 'Escenciales']);
+  assert.equal(
+    booksModule.driveFolderUrl('1_5Bt2CSk9XuJJI85zlaE5Hc-7rZCV770'),
+    'https://drive.google.com/embeddedfolderview?id=1_5Bt2CSk9XuJJI85zlaE5Hc-7rZCV770#list',
+  );
 });
 
 test('acepta solo PDFs no vacíos de hasta el límite local', () => {

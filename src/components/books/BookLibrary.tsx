@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, ExternalLink, FileText, Loader2, Trash2, Upload } from 'lucide-react';
+import { ChevronRight, ExternalLink, FileText, FolderOpen, Loader2, Trash2, Upload } from 'lucide-react';
 import { useToast } from '@/components/Toast';
-import { DEFAULT_BOOKS, hasPdfSignature, MAX_BOOK_FILE_BYTES, validateBookFile } from '@/lib/books';
+import { DRIVE_BOOK_ROOT, driveFolderUrl, findDriveFolderPath, hasPdfSignature, MAX_BOOK_FILE_BYTES, validateBookFile, type DriveFolderNode } from '@/lib/books';
 import {
   deleteStoredBook,
   getStoredBook,
@@ -26,8 +26,11 @@ export const BookLibrary: React.FC = () => {
   const objectUrlRef = useRef<string | null>(null);
   const [uploadedBooks, setUploadedBooks] = useState<StoredBookSummary[]>([]);
   const [selectedBook, setSelectedBook] = useState<SelectedBook | null>(null);
+  const [drivePath, setDrivePath] = useState<DriveFolderNode[]>([DRIVE_BOOK_ROOT]);
+  const [showDriveContents, setShowDriveContents] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const currentDriveFolder = drivePath[drivePath.length - 1] ?? DRIVE_BOOK_ROOT;
 
   const revokeCurrentUrl = useCallback(() => {
     if (objectUrlRef.current) {
@@ -48,9 +51,15 @@ export const BookLibrary: React.FC = () => {
     return revokeCurrentUrl;
   }, [error, refreshBooks, revokeCurrentUrl]);
 
-  const readDefaultBook = (book: (typeof DEFAULT_BOOKS)[number]) => {
+  const openDriveFolder = (folderId: string) => {
+    const path = findDriveFolderPath(folderId);
+    if (!path) return;
+
     revokeCurrentUrl();
-    setSelectedBook({ id: book.id, title: book.title, url: book.url });
+    const folder = path[path.length - 1];
+    setDrivePath(path);
+    setShowDriveContents(folder.children.length === 0);
+    setSelectedBook({ id: folder.id, title: folder.name, url: driveFolderUrl(folder.id) });
   };
 
   const readUploadedBook = async (book: StoredBookSummary) => {
@@ -152,50 +161,71 @@ export const BookLibrary: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dungeon-700 bg-dungeon-900/70 px-4 py-3 text-xs leading-5 text-slate-300">
         <p className="max-w-3xl">
-          La biblioteca predeterminada se muestra directamente desde Google Drive y conserva los permisos de la carpeta. Los PDF que subas a «Mis libros» se guardan solo en este navegador.
+          Usa las tarjetas de carpetas para navegar dentro de la app. Los enlaces propios del visor de Google Drive abren otra pestaña; aquí puedes recorrer las carpetas con la ruta de navegación.
         </p>
         <a
-          href="https://drive.google.com/drive/folders/1nOvrMp_12WS0SOxtbLuo-AAL7YgMV19N"
+          href={`https://drive.google.com/drive/folders/${currentDriveFolder.id}`}
           target="_blank"
           rel="noreferrer"
           className="btn btn-secondary flex min-h-10 shrink-0 items-center gap-2 px-3 text-xs"
         >
-          Abrir carpeta completa <ExternalLink className="h-3.5 w-3.5" />
+          Abrir carpeta en Drive <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <section className="card space-y-4" aria-labelledby="default-books-heading">
           <div>
-            <h2 id="default-books-heading" className="font-serif text-xl font-bold text-amber-300">Biblioteca predeterminada</h2>
-            <p className="mt-1 text-xs text-slate-400">Libros del Drive compartido, disponibles para todos mientras se mantengan sus permisos.</p>
+            <h2 id="default-books-heading" className="font-serif text-xl font-bold text-amber-300">Carpetas de Drive</h2>
+            <p className="mt-1 text-xs text-slate-400">Selecciona una carpeta para abrirla dentro de esta página.</p>
           </div>
-          <div className="space-y-2">
-            {DEFAULT_BOOKS.map(book => (
-              <article key={book.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-dungeon-800 bg-dungeon-950/60 p-3">
-                <BookOpen className="h-5 w-5 shrink-0 text-amber-400" />
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-semibold text-slate-100">{book.title}</h3>
-                  <p className="text-xs text-slate-500">{book.edition} · Google Drive</p>
-                </div>
+
+          <nav aria-label="Ruta de carpetas de Drive" className="flex flex-wrap items-center gap-1 text-xs">
+            {drivePath.map((folder, index) => (
+              <React.Fragment key={folder.id}>
+                {index > 0 && <ChevronRight className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />}
                 <button
                   type="button"
-                  onClick={() => readDefaultBook(book)}
-                  className="btn btn-secondary flex min-h-10 items-center gap-2 px-3 text-xs"
+                  onClick={() => openDriveFolder(folder.id)}
+                  aria-current={index === drivePath.length - 1 ? 'page' : undefined}
+                  className={`btn min-h-10 rounded-lg px-2.5 ${index === drivePath.length - 1 ? 'text-amber-300' : 'text-slate-400 hover:text-slate-100'}`}
                 >
-                  <BookOpen className="h-4 w-4" /> Ver libros
+                  {folder.name}
                 </button>
-              </article>
+              </React.Fragment>
             ))}
-          </div>
-          <a
-            href={DEFAULT_BOOKS[0].source}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-10 items-center gap-1.5 text-xs text-amber-400 underline decoration-amber-500/40 underline-offset-4 hover:text-amber-300"
-          >
-            Abrir carpeta en Drive <ExternalLink className="h-3.5 w-3.5" />
-          </a>
+          </nav>
+
+          {currentDriveFolder.children.length > 0 ? (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {currentDriveFolder.children.map(folder => (
+                <button
+                  key={folder.id}
+                  type="button"
+                  onClick={() => openDriveFolder(folder.id)}
+                  className="btn btn-secondary flex min-h-12 min-w-0 items-center gap-3 px-3 py-2 text-left"
+                >
+                  <FolderOpen className="h-4 w-4 shrink-0 text-amber-400" />
+                  <span className="min-w-0 flex-1 truncate text-xs">{folder.name}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-lg border border-dashed border-dungeon-700 px-3 py-4 text-center text-xs text-slate-500">
+              Esta carpeta no contiene más subcarpetas. Su contenido se muestra abajo.
+            </p>
+          )}
+
+          {currentDriveFolder.children.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowDriveContents(value => !value)}
+              className="btn btn-secondary min-h-10 px-3 text-xs"
+            >
+              {showDriveContents ? 'Ocultar' : 'Ver'} contenido original de esta carpeta
+            </button>
+          )}
         </section>
 
         <section className="card space-y-4" aria-labelledby="uploaded-books-heading">
@@ -246,7 +276,7 @@ export const BookLibrary: React.FC = () => {
         </section>
       </div>
 
-      {selectedBook && (
+      {selectedBook && (showDriveContents || Boolean(objectUrlRef.current)) && (
         <section className="overflow-hidden rounded-xl border border-dungeon-700 bg-dungeon-900" aria-label={`Lector: ${selectedBook.title}`}>
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-dungeon-800 px-4 py-3">
             <h2 className="min-w-0 flex-1 truncate font-serif font-bold text-slate-100">{selectedBook.title}</h2>
