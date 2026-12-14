@@ -24,6 +24,7 @@ import {
   STORAGE_ERROR_EVENT,
 } from '@/lib/usePersistentState';
 import { loadBestiary, loadGrimoire, mergeById, unionById } from '@/lib/compendium';
+import { rowToHomebrewEntry, sanitizeHomebrewEntries } from '@/lib/homebrew';
 import {
   INITIAL_COMBATANTS,
   INITIAL_ITEMS,
@@ -36,6 +37,7 @@ import {
   AuditLogEntry,
   Combatant,
   DMNote,
+  HomebrewEntry,
   InventoryItem,
   Monster,
   NPC,
@@ -76,6 +78,8 @@ export interface CampaignDataApi {
   setNotes: React.Dispatch<React.SetStateAction<DMNote[]>>;
   party: PartyMember[];
   setParty: React.Dispatch<React.SetStateAction<PartyMember[]>>;
+  homebrew: HomebrewEntry[];
+  setHomebrew: React.Dispatch<React.SetStateAction<HomebrewEntry[]>>;
   auditLog: AuditLogEntry[];
   setAuditLog: React.Dispatch<React.SetStateAction<AuditLogEntry[]>>;
   logEvent: (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => void;
@@ -121,6 +125,7 @@ export function useCampaignData(): CampaignDataApi {
   const [spells, setSpells] = usePersistentState<Spell[]>(STORAGE_KEYS.spells, []);
   const [notes, setNotes] = usePersistentState<DMNote[]>(STORAGE_KEYS.notes, []);
   const [party, setParty] = usePersistentState<PartyMember[]>(STORAGE_KEYS.party, []);
+  const [homebrew, setHomebrew] = usePersistentState<HomebrewEntry[]>(STORAGE_KEYS.homebrew, []);
   const [auditLog, setAuditLog] = usePersistentState<AuditLogEntry[]>(STORAGE_KEYS.auditLog, []);
 
   const logEvent = useCallback(
@@ -198,6 +203,14 @@ export function useCampaignData(): CampaignDataApi {
       if (combRes.data?.length) setCombatants(prev => unionById(prev, combRes.data!));
       if (noteRes.data?.length) setNotes(prev => unionById(prev, noteRes.data!));
 
+      // Homebrew: tabla opcional (migración 0003). Si no existe todavía, se
+      // sigue en local sin marcar la sincronización como rota.
+      const homeRes = await client.from('homebrew_entries').select('*');
+      if (homeRes.data?.length) {
+        const rows = homeRes.data.map(rowToHomebrewEntry).filter((e): e is HomebrewEntry => e !== null);
+        if (rows.length) setHomebrew(prev => mergeById(prev, rows));
+      }
+
       const failed = [monRes, spellRes, npcRes, itemRes, combRes, noteRes].find(r => r.error);
       if (failed) {
         // Si el fallo es 42501 (permiso denegado por RLS/sesión), no es un error de caída de red
@@ -214,7 +227,7 @@ export function useCampaignData(): CampaignDataApi {
       setSyncStatus('error');
       setSyncError(err instanceof Error ? err.message : 'Error de red');
     }
-  }, [setCombatants, setItems, setMonsters, setNpcs, setNotes, setSpells]);
+  }, [setCombatants, setHomebrew, setItems, setMonsters, setNpcs, setNotes, setSpells]);
 
   // Sesión + carga inicial (compendio primero; después, si hay nube, la BD).
   useEffect(() => {
@@ -275,12 +288,13 @@ export function useCampaignData(): CampaignDataApi {
         spells,
         notes,
         party,
+        homebrew,
         auditLog,
         activeTab,
         turnIndex: readStorage<number>(STORAGE_KEYS.turnIndex, 0),
         round: readStorage<number>(STORAGE_KEYS.round, 1),
       }),
-    [combatants, items, monsters, npcs, spells, notes, party, activeTab]
+    [combatants, items, monsters, npcs, spells, notes, party, homebrew, activeTab]
   );
 
   const exportCampaign = useCallback(() => {
@@ -294,6 +308,7 @@ export function useCampaignData(): CampaignDataApi {
       setNpcs(data.npcs);
       setNotes(data.notes);
       if (Array.isArray(data.party)) setParty(data.party as PartyMember[]);
+      setHomebrew(sanitizeHomebrewEntries(data.homebrew));
       if (Array.isArray(data.auditLog)) setAuditLog(data.auditLog);
       // Bestiario/grimorio: si el archivo los trae, mandan sobre lo actual
       // (una importación es un restablecimiento), pero nunca dejan la lista
@@ -307,7 +322,7 @@ export function useCampaignData(): CampaignDataApi {
       writeStorage(STORAGE_KEYS.round, data.round ?? 1);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [setCombatants, setItems, setMonsters, setNpcs, setNotes, setParty, setSpells, setActiveTab]
+    [setCombatants, setHomebrew, setItems, setMonsters, setNpcs, setNotes, setParty, setSpells, setActiveTab]
   );
 
   return {
@@ -327,6 +342,8 @@ export function useCampaignData(): CampaignDataApi {
     setNotes,
     party,
     setParty,
+    homebrew,
+    setHomebrew,
     auditLog,
     setAuditLog,
     logEvent,

@@ -10,7 +10,7 @@ import { Combatant, DMNote, InventoryItem, Monster, NPC, Spell } from '@/types';
 
 export type PaletteTabId =
   | 'dashboard' | 'initiative' | 'inventory' | 'monsters'
-  | 'npcs' | 'spells' | 'books' | 'party' | 'treasure';
+  | 'npcs' | 'spells' | 'books' | 'homebrew' | 'party' | 'treasure';
 
 export interface PaletteTarget {
   /** Identificador único del resultado (para la tecla React y el índice activo). */

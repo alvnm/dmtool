@@ -488,8 +488,8 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
 
       {/* Modal alta/edición */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="card p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="modal-overlay">
+          <div className="modal-panel card p-6 max-w-md w-full shadow-2xl space-y-4">
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               {editingId ? 'Editar personaje' : 'Añadir personaje jugador'}
             </h3>
@@ -663,8 +663,8 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
 
       {/* Visor de hoja de personaje */}
       {viewingSheet && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="card p-4 max-w-3xl w-full max-h-[90vh] flex flex-col gap-3 shadow-2xl">
+        <div className="modal-overlay bg-black/80">
+          <div className="modal-panel card p-4 max-w-3xl w-full flex flex-col gap-3 shadow-2xl">
             <div className="flex items-center justify-between gap-2 border-b border-dungeon-800 pb-2">
               <div className="min-w-0">
                 <h3 className="text-sm font-bold text-slate-100 truncate flex items-center gap-1.5">

@@ -366,6 +366,27 @@ body {
   .text-micro {
     @apply text-[11px];
   }
+
+  /*
+   * Modales con formularios largos.
+   * La capa ocupa la pantalla y hace scroll; el panel nunca es más alto que
+   * la ventana y también hace scroll por dentro. Se usa `dvh` porque en
+   * móvil la barra del navegador cambia el alto real de la pantalla.
+   * En móvil el panel se ancla arriba para que nunca se corte la cabecera.
+   */
+  .modal-overlay {
+    @apply fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-4;
+    /*
+     * Los modales se montan dentro de la pestaña, y los contenedores usan
+     * `space-y-*`, que añade margen a sus hijos. En un elemento `fixed` ese
+     * margen desplaza la capa 24 px y la recorta por abajo. `!important`
+     * porque el selector de `space-y` tiene más especificidad.
+     */
+    margin: 0 !important;
+  }
+  .modal-panel {
+    @apply w-full max-h-[calc(100dvh_-_1.5rem)] overflow-y-auto overscroll-contain sm:max-h-[calc(100dvh_-_2rem)];
+  }
 }
 
 /* Textura sutil de papel envejecido sólo en el tema Pergamino. */

@@ -216,8 +216,8 @@ export const QuickNotes: React.FC<QuickNotesProps> = ({
 
       {/* Modal Add Note */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="card p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="modal-overlay">
+          <div className="modal-panel card p-6 max-w-md w-full shadow-2xl space-y-4">
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               {editingNoteId ? 'Editar Nota de Campaña' : 'Nueva Nota de Campaña'}
             </h3>

@@ -9,6 +9,7 @@ import type {
   AuditLogEntry,
   Combatant,
   DMNote,
+  HomebrewEntry,
   InventoryItem,
   Monster,
   MonsterStats,
@@ -33,6 +34,7 @@ export const STORAGE_KEYS = {
   spells: 'spells',
   notes: 'notes',
   party: 'party',
+  homebrew: 'homebrew',
   auditLog: 'audit-log',
   activeTab: 'active-tab',
   turnIndex: 'turn-index',
@@ -50,6 +52,8 @@ export interface CampaignData {
   notes: DMNote[];
   /** Miembros del grupo (gestor de jugadores); puede no existir en archivos viejos. */
   party?: PartyMember[];
+  /** Contenido casero; opcional en archivos viejos. */
+  homebrew?: HomebrewEntry[];
   auditLog?: AuditLogEntry[];
   activeTab?: string;
   turnIndex?: number;
@@ -346,6 +350,10 @@ export function parseCampaign(raw: string): CampaignData {
   const party = Array.isArray(data.party)
     ? data.party.map(sanitizePartyMember).filter((m): m is PartyMember => m !== null)
     : [];
+  // El contenido casero se normaliza con su plantilla al aplicarlo
+  // (`importCampaign`), porque esa validación vive en el motor de homebrew.
+  // Aquí solo se comprueba que sea una lista.
+  const homebrew = Array.isArray(data.homebrew) ? (data.homebrew as HomebrewEntry[]) : [];
 
   if (!combatants.length && !items.length && !npcs.length && !notes.length &&
       !monsters.length && !spells.length && !party.length) {
@@ -371,6 +379,7 @@ export function parseCampaign(raw: string): CampaignData {
     spells,
     notes,
     party,
+    homebrew,
     auditLog,
     activeTab: typeof data.activeTab === 'string' ? data.activeTab : undefined,
     turnIndex: typeof data.turnIndex === 'number' && Number.isFinite(data.turnIndex) ? data.turnIndex : undefined,
