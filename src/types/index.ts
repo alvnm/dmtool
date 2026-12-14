@@ -136,6 +136,22 @@ export interface Combatant {
 
 export type NoteCategory = 'General' | 'Lore' | 'Misión' | 'Sesión' | 'Combate' | 'NPCs';
 
+/**
+ * Hoja de personaje adjunta. El archivo vive en IndexedDB (solo este
+ * navegador); la ficha de campaña guarda únicamente sus datos descriptivos.
+ */
+export interface CharacterSheet {
+  /** Clave del archivo en el almacenamiento local de hojas. */
+  id: string;
+  /** Nombre original del archivo. */
+  name: string;
+  mimeType: string;
+  /** Tipo de vista previa disponible. */
+  kind: 'image' | 'document';
+  /** Tamaño original en bytes. */
+  size: number;
+}
+
 /** Ficha resumen de un personaje jugador (gestor de grupo). */
 export interface PartyMember {
   id: string;
@@ -151,6 +167,8 @@ export interface PartyMember {
   /** Iniciativa reportada por el jugador. */
   initiative: number;
   notes?: string;
+  /** Hoja de personaje adjunta (imagen o PDF), si el DM la subió. */
+  sheet?: CharacterSheet | null;
 }
 
 export interface DMNote {

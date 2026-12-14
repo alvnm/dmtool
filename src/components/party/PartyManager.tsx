@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Plus, Shield, Eye, Heart, Swords, Trash2, Edit2, Skull, Coins, Package, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
-import { Combatant, InventoryItem, PartyMember } from '@/types';
+import { Users, Plus, Shield, Eye, Heart, Swords, Trash2, Edit2, Skull, Coins, Package, Sparkles, ChevronDown, ChevronUp, FileText, Upload, X, Download } from 'lucide-react';
+import { CharacterSheet, Combatant, InventoryItem, PartyMember } from '@/types';
 import { readStorage, writeStorage } from '@/lib/usePersistentState';
+import { deleteSheetFile, getSheetFile, saveSheetFile } from '@/lib/sheetStorage';
 import { sortCombatantsPreservingTurn } from '@/lib/combatOrdering';
 import { getHpPercent } from '@/lib/health';
 import { useToast } from '@/components/Toast';
@@ -26,6 +27,12 @@ const passivePerception = (m: PartyMember) =>
 
 const clampNum = (v: number, min: number, max: number, fallback: number) =>
   Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+
+// Las hojas se guardan en IndexedDB (este navegador), no en la campaña.
+const MAX_SHEET_BYTES = 10_000_000; // 10 MB
+
+const isAllowedSheet = (file: File) =>
+  file.type.startsWith('image/') || file.type === 'application/pdf';
 
 export const PartyManager: React.FC<PartyManagerProps> = ({
   members,
@@ -49,6 +56,32 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
   const [wisMod, setWisMod] = useState(1);
   const [passiveInput, setPassiveInput] = useState('');
   const [initiative, setInitiative] = useState(10);
+  const [sheet, setSheet] = useState<CharacterSheet | null>(null);
+  const [sheetBusy, setSheetBusy] = useState(false);
+  const [originalSheetId, setOriginalSheetId] = useState<string | null>(null);
+  const [viewingSheet, setViewingSheet] = useState<{ memberName: string; sheet: CharacterSheet } | null>(null);
+  const [sheetPreviewUrl, setSheetPreviewUrl] = useState<string | null>(null);
+
+  // Al abrir el visor se carga el archivo desde IndexedDB como blob:.
+  useEffect(() => {
+    setSheetPreviewUrl(null);
+    if (!viewingSheet) return;
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    getSheetFile(viewingSheet.sheet.id)
+      .then(blob => {
+        if (cancelled || !blob) return;
+        objectUrl = URL.createObjectURL(blob);
+        setSheetPreviewUrl(objectUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setSheetPreviewUrl(null);
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [viewingSheet]);
 
   const resetForm = () => {
     setName('');
@@ -59,6 +92,8 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
     setWisMod(1);
     setPassiveInput('');
     setInitiative(10);
+    setSheet(null);
+    setOriginalSheetId(null);
     setEditingId(null);
   };
 
@@ -77,7 +112,57 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
     setWisMod(m.wisMod);
     setPassiveInput(m.passivePerception != null ? String(m.passivePerception) : '');
     setInitiative(m.initiative);
+    setSheet(m.sheet ?? null);
+    setOriginalSheetId(m.sheet?.id ?? null);
     setIsModalOpen(true);
+  };
+
+  const handleSheetFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (!isAllowedSheet(file)) {
+      toast.error('Formato no admitido. Usa una imagen (JPG, PNG, WEBP, GIF) o un PDF.');
+      return;
+    }
+    if (file.size > MAX_SHEET_BYTES) {
+      toast.error(`La hoja no puede pesar más de ${MAX_SHEET_BYTES / 1_000_000} MB.`);
+      return;
+    }
+    setSheetBusy(true);
+    try {
+      const stored = await saveSheetFile(file);
+      if (sheet && sheet.id !== originalSheetId) {
+        void deleteSheetFile(sheet.id).catch(() => undefined);
+      }
+      setSheet({
+        id: stored.id,
+        name: stored.name,
+        mimeType: stored.mimeType,
+        kind: stored.mimeType.startsWith('image/') ? 'image' : 'document',
+        size: stored.size,
+      });
+      toast.success(`Hoja «${stored.name}» adjuntada.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo guardar la hoja.');
+    } finally {
+      setSheetBusy(false);
+    }
+  };
+
+  const removeSheet = () => {
+    if (sheet && sheet.id !== originalSheetId) {
+      void deleteSheetFile(sheet.id).catch(() => undefined);
+    }
+    setSheet(null);
+  };
+
+  const closeModal = () => {
+    // Una hoja recién adjuntada pero no guardada no debe quedar huérfana.
+    if (sheet && sheet.id !== originalSheetId) {
+      void deleteSheetFile(sheet.id).catch(() => undefined);
+    }
+    setIsModalOpen(false);
+    setSheet(null);
+    setEditingId(null);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -107,6 +192,7 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
                 wisMod: safeWis,
                 passivePerception: passive,
                 initiative: safeInitiative,
+                sheet: sheet ?? null,
               }
             : m
         )
@@ -115,6 +201,9 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
         onUpdateItems(
           items.map(i => i.assigned_to === target.name ? { ...i, assigned_to: cleanName } : i)
         );
+      }
+      if (originalSheetId && originalSheetId !== sheet?.id) {
+        void deleteSheetFile(originalSheetId).catch(() => undefined);
       }
       onLogEvent?.({
         author: 'DM',
@@ -134,6 +223,7 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
         wisMod: safeWis,
         passivePerception: passive,
         initiative: safeInitiative,
+        sheet: sheet ?? null,
       };
       onUpdateMembers([...members, member]);
       onLogEvent?.({
@@ -154,6 +244,7 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
     if (!window.confirm(`¿Quitar a «${target.name}» del grupo? (Sus objetos en inventario pasarán a «Bolsa General»).`)) return;
     onUpdateMembers(members.filter(m => m.id !== id));
     onUpdateItems(items.map(i => i.assigned_to === target.name ? { ...i, assigned_to: 'Bolsa General' } : i));
+    if (target.sheet) void deleteSheetFile(target.sheet.id).catch(() => undefined);
     onLogEvent?.({
       author: 'DM',
       entityType: 'party',
@@ -266,6 +357,15 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
+                      {m.sheet && (
+                        <button
+                          onClick={() => setViewingSheet({ memberName: m.name, sheet: m.sheet! })}
+                          className="btn btn-icon text-slate-400 hover:text-sky-400 hover:bg-sky-500/10"
+                          title="Ver hoja de personaje" aria-label="Ver hoja de personaje"
+                        >
+                          <FileText className="w-4 h-4" />
+                        </button>
+                      )}
                       <button
                         onClick={() => openEdit(m)}
                         className="btn btn-icon text-slate-400 hover:text-amber-400 hover:bg-amber-500/10"
@@ -493,10 +593,58 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
                 />
               </div>
 
+              <div>
+                <label className="label">Hoja de personaje (imagen o PDF)</label>
+                {sheet ? (
+                  <div className="flex items-center justify-between gap-2 bg-dungeon-950 border border-dungeon-800 rounded-lg px-3 py-2 min-h-[42px]">
+                    <span className="flex items-center gap-1.5 min-w-0 text-xs text-slate-200">
+                      <FileText className="w-4 h-4 shrink-0 text-sky-400" />
+                      <span className="truncate">{sheet.name}</span>
+                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setViewingSheet({ memberName: name || 'Personaje', sheet })}
+                        className="btn btn-icon text-slate-400 hover:text-sky-400"
+                        title="Ver hoja" aria-label="Ver hoja"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={removeSheet}
+                        className="btn btn-icon text-slate-400 hover:text-red-400"
+                        title="Quitar hoja" aria-label="Quitar hoja"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label className={`flex items-center justify-center gap-2 bg-dungeon-950 hover:bg-dungeon-800 border border-dashed border-dungeon-700 rounded-lg px-3 py-2 min-h-[42px] text-xs text-slate-400 cursor-pointer transition-colors ${sheetBusy ? 'opacity-60 pointer-events-none' : ''}`}>
+                    <Upload className="w-4 h-4" />
+                    {sheetBusy ? 'Guardando hoja…' : 'Adjuntar imagen o PDF (máx. 10 MB)'}
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      className="sr-only"
+                      disabled={sheetBusy}
+                      onChange={e => {
+                        void handleSheetFile(e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                )}
+                <p className="text-micro text-slate-500 mt-1">
+                  El archivo se guarda solo en este navegador.
+                </p>
+              </div>
+
               <div className="flex justify-end gap-2 pt-4 border-t border-dungeon-800">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={closeModal}
                   className="btn px-4 py-2 text-sm text-slate-400 hover:bg-dungeon-800"
                 >
                   Cancelar
@@ -509,6 +657,60 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Visor de hoja de personaje */}
+      {viewingSheet && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="card p-4 max-w-3xl w-full max-h-[90vh] flex flex-col gap-3 shadow-2xl">
+            <div className="flex items-center justify-between gap-2 border-b border-dungeon-800 pb-2">
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-slate-100 truncate flex items-center gap-1.5">
+                  <FileText className="w-4 h-4 text-sky-400 shrink-0" />
+                  Hoja de «{viewingSheet.memberName}»
+                </h3>
+                <p className="text-micro text-slate-500 truncate">{viewingSheet.sheet.name}</p>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <a
+                  href={sheetPreviewUrl ?? undefined}
+                  download={viewingSheet.sheet.name}
+                  className={`btn btn-icon text-slate-400 hover:text-sky-400 ${sheetPreviewUrl ? '' : 'opacity-40 pointer-events-none'}`}
+                  title="Descargar hoja" aria-label="Descargar hoja"
+                >
+                  <Download className="w-4 h-4" />
+                </a>
+                <button
+                  onClick={() => setViewingSheet(null)}
+                  className="btn btn-icon text-slate-400 hover:text-red-400"
+                  title="Cerrar" aria-label="Cerrar"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 min-h-0 overflow-auto bg-dungeon-950 border border-dungeon-800 rounded-lg">
+              {!sheetPreviewUrl ? (
+                <p className="text-xs text-slate-400 text-center p-8">
+                  Cargando hoja… Si no aparece, usa el botón de descarga o comprueba que el archivo sigue en este navegador.
+                </p>
+              ) : viewingSheet.sheet.kind === 'image' ? (
+                <img
+                  src={sheetPreviewUrl}
+                  alt={`Hoja de personaje de ${viewingSheet.memberName}`}
+                  className="w-full h-auto object-contain"
+                />
+              ) : (
+                <iframe
+                  src={sheetPreviewUrl}
+                  title={`Hoja de personaje de ${viewingSheet.memberName}`}
+                  className="w-full h-[70vh]"
+                />
+              )}
+            </div>
           </div>
         </div>
       )}

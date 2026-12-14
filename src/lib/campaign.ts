@@ -159,6 +159,19 @@ const sanitizeSpell = (spell: unknown): Spell | null => {
   };
 };
 
+// La hoja en sí vive en IndexedDB; aquí solo viajan sus datos descriptivos.
+const sanitizeSheet = (sheet: unknown): PartyMember['sheet'] => {
+  if (!isRecord(sheet) || typeof sheet.id !== 'string' || !sheet.id.trim()) return null;
+  if (sheet.kind !== 'image' && sheet.kind !== 'document') return null;
+  return {
+    id: sheet.id.slice(0, 200),
+    name: typeof sheet.name === 'string' ? sheet.name.slice(0, 200) : 'hoja',
+    mimeType: typeof sheet.mimeType === 'string' ? sheet.mimeType.slice(0, 100) : '',
+    kind: sheet.kind,
+    size: Math.max(0, finiteOr(sheet.size, 0)),
+  };
+};
+
 const sanitizePartyMember = (member: unknown): PartyMember | null => {
   if (!isRecord(member) || typeof member.name !== 'string' || !member.name.trim()) return null;
   const passivePerception = member.passivePerception === null
@@ -177,6 +190,7 @@ const sanitizePartyMember = (member: unknown): PartyMember | null => {
     passivePerception,
     initiative: finiteOr(member.initiative, 0),
     notes: typeof member.notes === 'string' ? member.notes.slice(0, 5000) : undefined,
+    sheet: sanitizeSheet(member.sheet),
   };
 };
 
