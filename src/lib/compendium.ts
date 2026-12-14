@@ -4,7 +4,7 @@
  * disponible (ficheros no generados, error de red), la app sigue con los
  * datos de ejemplo de mockData.
  */
-import { Monster, Spell } from '@/types';
+import { Monster, OfficialItem, Spell } from '@/types';
 
 interface CompendiumResponse<T> {
   kind: string;
@@ -12,7 +12,7 @@ interface CompendiumResponse<T> {
   data: T[];
 }
 
-async function fetchKind<T>(kind: 'monsters' | 'spells'): Promise<T[]> {
+async function fetchKind<T>(kind: 'monsters' | 'spells' | 'items'): Promise<T[]> {
   const res = await fetch(`/api/compendium?kind=${kind}`, { credentials: 'same-origin' });
   if (!res.ok) throw new Error(`compendium ${kind}: HTTP ${res.status}`);
   const body = (await res.json()) as CompendiumResponse<T>;
@@ -26,6 +26,11 @@ export function loadBestiary(): Promise<Monster[]> {
 
 export function loadGrimoire(): Promise<Spell[]> {
   return fetchKind<Spell>('spells');
+}
+
+/** Catálogo de objetos oficiales con el que se rellena el alta de inventario. */
+export function loadOfficialItems(): Promise<OfficialItem[]> {
+  return fetchKind<OfficialItem>('items');
 }
 
 const normKey = (name: string) =>

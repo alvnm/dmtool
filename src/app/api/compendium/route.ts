@@ -1,9 +1,9 @@
 /**
- * /api/compendium — sirve el bestiario y el grimorio SRD generados por
- * `node scripts/build-compendium.mjs` (ficheros de data/compendium/).
+ * /api/compendium — sirve el bestiario, el grimorio y el catálogo de objetos
+ * del SRD generados por los scripts de `scripts/` (data/compendium/).
  *
  *  - Lista blanca de tipos: el cliente solo puede elegir "monsters" | "spells"
- *    (nunca una ruta), así no hay inyección de path.
+ *    | "items" (nunca una ruta), así no hay inyección de path.
  *  - Lectura cacheada en memoria invalidada por mtime (regenerar el compendio
  *    se refleja sin reiniciar el servidor).
  *  - Datos públicos del SRD (OGL), sin datos de usuario: no necesita sesión.
@@ -17,6 +17,7 @@ export const runtime = 'nodejs';
 const FILES: Record<string, string> = {
   monsters: 'monsters.app.json',
   spells: 'spells.app.json',
+  items: 'items.app.json',
 };
 
 type Entry = { mtimeMs: number; data: unknown[] };
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
   const file = FILES[kind];
   if (!file) {
     return NextResponse.json(
-      { error: 'Parámetro "kind" inválido. Usa "monsters" o "spells".' },
+      { error: 'Parámetro "kind" inválido. Usa "monsters", "spells" o "items".' },
       { status: 400 }
     );
   }

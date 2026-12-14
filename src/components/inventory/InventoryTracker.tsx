@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { InventoryItem } from '@/types';
+import { InventoryItem, OfficialItem } from '@/types';
+import { loadOfficialItems } from '@/lib/compendium';
 import { groupInventoryByAssignee } from './groupInventory';
 import { buildAssigneeOptions } from './assigneeOptions';
+import { OfficialItemPicker } from './OfficialItemPicker';
 import { useToast } from '@/components/Toast';
 import { EmptyState } from '@/components/EmptyState';
 import { 
@@ -49,8 +51,28 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
   const [description, setDescription] = useState('');
   const [authorName, setAuthorName] = useState('DM');
 
+  // Catálogo oficial (SRD): se carga una vez y sirve de plantilla al alta.
+  const [catalog, setCatalog] = useState<OfficialItem[]>([]);
+  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [selectedOfficialId, setSelectedOfficialId] = useState<string | null>(null);
+
   const TYPES = ['Todos', 'Arma', 'Armadura', 'Poción', 'Pergamino', 'Anillo', 'Tesoro', 'General'];
   const RARITIES = ['Todas', 'Común', 'Poco Común', 'Raro', 'Muy Raro', 'Legendario', 'Artefacto'];
+
+  const loadCatalog = useCallback(async () => {
+    setCatalogStatus('loading');
+    try {
+      const official = await loadOfficialItems();
+      setCatalog(official);
+      setCatalogStatus('ready');
+    } catch {
+      setCatalogStatus('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadCatalog();
+  }, [loadCatalog]);
 
   const allAssignees = Array.from(new Set(['Todos', 'Bolsa General', ...assigneeSuggestions, ...items.map(i => i.assigned_to)]));
   const assigneeOptions = buildAssigneeOptions(assigneeSuggestions, items.map(i => i.assigned_to), assignedTo);
@@ -72,6 +94,7 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
 
   const handleOpenAdd = () => {
     setEditingItem(null);
+    setSelectedOfficialId(null);
     setName('');
     setType('General');
     setRarity('Común');
@@ -102,6 +125,18 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
     setDescription(item.description);
     setAuthorName(item.last_modified_by || 'DM');
     setIsModalOpen(true);
+  };
+
+  const handleSelectOfficialItem = (item: OfficialItem) => {
+    setSelectedOfficialId(item.id);
+    setName(item.name);
+    setType(item.type);
+    setRarity(item.rarity);
+    setWeight(item.weight);
+    setValueGp(item.value_gp);
+    setDescription(item.description);
+    setEquipped(false);
+    setAttuned(false);
   };
 
   const handleToggleEquip = (item: InventoryItem) => {
@@ -477,10 +512,21 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
       {/* Modal Add / Edit */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="card p-6 max-w-md w-full shadow-2xl space-y-4">
+          <div className="card p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               {editingItem ? 'Editar Objeto del Inventario' : 'Registrar Nuevo Objeto'}
             </h3>
+
+            {!editingItem && (
+              <OfficialItemPicker
+                items={catalog}
+                loading={catalogStatus === 'loading'}
+                error={catalogStatus === 'error' ? 'No se pudo cargar el catálogo.' : null}
+                onRetry={() => void loadCatalog()}
+                onSelect={handleSelectOfficialItem}
+                selectedId={selectedOfficialId}
+              />
+            )}
 
             <form onSubmit={handleSaveItem} className="space-y-3">
               <div>

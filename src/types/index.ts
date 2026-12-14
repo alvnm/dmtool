@@ -103,6 +103,22 @@ export interface InventoryItem {
   last_modified_by?: string;
 }
 
+/**
+ * Objeto del catálogo oficial (SRD 5.1) que sirve de plantilla al registrar
+ * un objeto en el inventario. No es un objeto de campaña: no persiste.
+ */
+export interface OfficialItem {
+  id: string;
+  name: string;
+  type: InventoryItem['type'];
+  rarity: InventoryItem['rarity'];
+  weight: number;
+  value_gp: number;
+  description: string;
+  /** Categoría del SRD (p. ej. "Armas", "Equipo de aventuras", "Anillo"). */
+  category: string;
+}
+
 export interface AuditLogEntry {
   id: string;
   timestamp: string;
