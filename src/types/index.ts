@@ -187,6 +187,29 @@ export interface PartyMember {
   sheet?: CharacterSheet | null;
 }
 
+/** Tipos de contenido casero que admite la sección Homebrew. */
+export type HomebrewKind = 'monster' | 'item' | 'spell' | 'race' | 'class' | 'rule';
+
+/**
+ * Contenido casero del DM (monstruo, objeto, conjuro, raza, clase o regla).
+ * Los campos propios del tipo viven en `fields` y los define la plantilla de
+ * `src/lib/homebrew.ts`; así un tipo nuevo no toca la base de datos ni la UI.
+ */
+export interface HomebrewEntry {
+  id: string;
+  kind: HomebrewKind;
+  name: string;
+  /** Descripción de una línea para la tarjeta y el buscador. */
+  summary: string;
+  /** Valores de la plantilla, por clave de campo. */
+  fields: Record<string, string | number>;
+  tags: string[];
+  /** Ya se envió al módulo correspondiente (bestiario, inventario, grimorio). */
+  imported?: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface DMNote {
   id: string;
   title: string;

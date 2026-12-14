@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   LayoutDashboard, Swords, Backpack, Skull, 
   Users, BookOpen, Database, Sparkles, LogOut,
-  UserCheck, Gift, Settings, Search, Maximize2, Minimize2, Download
+  UserCheck, Gift, Settings, Search, Maximize2, Minimize2, Download,
+  FlaskConical
 } from 'lucide-react';
 import { getSupabase, isCloudConfigured } from '@/lib/supabase/client';
 import { usePersistentState, readStorage, writeStorage } from '@/lib/usePersistentState';
@@ -37,6 +38,7 @@ const NpcManager = dynamic(() => import('@/components/npcs/NpcManager').then(m =
 const Spellbook = dynamic(() => import('@/components/spells/Spellbook').then(m => m.Spellbook), { loading: TabLoadingFallback });
 const BookLibrary = dynamic(() => import('@/components/books/BookLibrary').then(m => m.BookLibrary), { ssr: false, loading: TabLoadingFallback });
 const PartyManager = dynamic(() => import('@/components/party/PartyManager').then(m => m.PartyManager), { loading: TabLoadingFallback });
+const HomebrewManager = dynamic(() => import('@/components/homebrew/HomebrewManager').then(m => m.HomebrewManager), { loading: TabLoadingFallback });
 const TreasureGenerator = dynamic(() => import('@/components/treasure/TreasureGenerator').then(m => m.TreasureGenerator), { loading: TabLoadingFallback });
 const Toolbox = dynamic(() => import('@/components/tools/Toolbox').then(m => m.Toolbox), { ssr: false });
 const SettingsModal = dynamic(() => import('@/components/settings/SettingsModal').then(m => m.SettingsModal), { ssr: false });
@@ -63,7 +65,9 @@ export default function MainApp() {
     npcs, setNpcs,
     spells, setSpells,
     notes, setNotes,
-    party, setParty,
+        party,
+    setParty,
+    homebrew, setHomebrew,
     auditLog, setAuditLog, logEvent,
     supabaseActive, userEmail,
     initialLoading,
@@ -154,6 +158,7 @@ export default function MainApp() {
     { id: 'npcs', label: t('npcs'), icon: Users, group: 'party' },
     { id: 'monsters', label: t('monsters'), icon: Skull, group: 'content' },
     { id: 'spells', label: t('spells'), icon: BookOpen, group: 'content' },
+    { id: 'homebrew', label: t('homebrew'), icon: FlaskConical, group: 'content' },
     { id: 'books', label: t('books'), icon: BookOpen, group: 'content' },
     { id: 'inventory', label: t('inventory'), icon: Backpack, group: 'loot' },
     { id: 'treasure', label: t('treasure'), icon: Gift, group: 'loot' },
@@ -201,6 +206,16 @@ export default function MainApp() {
         return <Spellbook spells={spells} onUpdateSpells={setSpells} />;
       case 'books':
         return <BookLibrary />;
+      case 'homebrew':
+        return (
+          <HomebrewManager
+            entries={homebrew}
+            onUpdateEntries={setHomebrew}
+            onImportMonster={monster => setMonsters(prev => [...prev, monster])}
+            onImportItem={item => setItems(prev => [...prev, item])}
+            onImportSpell={spell => setSpells(prev => [...prev, spell])}
+          />
+        );
       case 'party':
         return (
           <PartyManager

@@ -17,6 +17,7 @@ Está pensada para la mesa, muchas veces desde una tablet con mala conexión. Fu
 | Bestiario | Monstruos del SRD con búsqueda y filtro por CR; se pueden enviar al combate. |
 | Grimorio | Hechizos con búsqueda, filtro por nivel y escuela, y conjuros propios. |
 | Biblioteca | Manuales y aventuras para leer dentro de la app. |
+| Homebrew | Contenido casero: monstruos, objetos, conjuros, razas, clases y reglas de la casa. |
 | Inventario | Objetos, oro y asignación entre personajes. |
 | Tesoros | Botín y objetos mágicos por tramo de nivel, con tirada afortunada opcional. |
 | Herramientas | Dados, nombres aleatorios, reglas rápidas y efectos de sonido. |
@@ -40,7 +41,8 @@ La app queda en http://localhost:3000. Sin variables de entorno arranca en modo 
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
 2. Ejecuta `supabase/schema.sql` en el SQL Editor del proyecto. Crea las tablas de campaña, monstruos, hechizos, PNJ, objetos, encuentros, combatientes y notas, con RLS y datos de ejemplo.
-3. Copia `.env.local.example` a `.env.local` y completa la URL y la clave anon del proyecto:
+3. Aplica las migraciones de `supabase/migrations` si quieres el contenido casero (Homebrew) en la nube.
+4. Copia `.env.local.example` a `.env.local` y completa la URL y la clave anon del proyecto:
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
