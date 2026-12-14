@@ -209,7 +209,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="modal-overlay z-[60]"
           onClick={onClose}
         >
           <motion.div
@@ -221,7 +221,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
             onClick={e => e.stopPropagation()}
-            className="bg-dungeon-900 border border-dungeon-700 rounded-xl shadow-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto"
+            className="modal-panel bg-dungeon-900 border border-dungeon-700 rounded-xl shadow-2xl max-w-2xl"
           >
             {/* Cabecera */}
             <div className="sticky top-0 bg-dungeon-900 border-b border-dungeon-800 px-5 py-4 flex items-center justify-between z-10">

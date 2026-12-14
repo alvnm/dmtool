@@ -1136,8 +1136,8 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
       {/* MODAL 1: Create Custom Combatant */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="card p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="modal-overlay">
+          <div className="modal-panel card p-6 max-w-md w-full shadow-2xl space-y-4">
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               Agregar Nuevo Combatiente
             </h3>
@@ -1236,8 +1236,8 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
       {/* MODAL 2: Import from Monster / NPC Database */}
       {isImportModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="card p-6 max-w-xl w-full shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+        <div className="modal-overlay">
+          <div className="modal-panel card p-6 max-w-xl w-full shadow-2xl space-y-4 flex flex-col">
                         <div className="flex items-center justify-between border-b border-dungeon-800 pb-3">
               <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-amber-400" />
@@ -1381,11 +1381,11 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
 
       {/* Modal de Daño / Curación / PV Temporales */}
       {hpModalCombatant && (
-        <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div className="modal-overlay bg-black/75">
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-dungeon-900 border border-amber-500/30 rounded-xl max-w-sm w-full p-5 space-y-4 shadow-2xl"
+            className="modal-panel bg-dungeon-900 border border-amber-500/30 rounded-xl max-w-sm w-full p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-dungeon-800 pb-3">
               <div>

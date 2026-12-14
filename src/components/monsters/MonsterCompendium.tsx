@@ -425,8 +425,8 @@ export const MonsterCompendium: React.FC<MonsterCompendiumProps> = ({
 
       {/* Modal: Create Monster Form */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="card p-6 max-w-4xl w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="modal-overlay">
+          <div className="modal-panel card p-6 max-w-4xl w-full shadow-2xl space-y-4">
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               {editingId ? 'Editar Criatura' : 'Crear Nueva Criatura / Monstruo Personalizado'}
             </h3>

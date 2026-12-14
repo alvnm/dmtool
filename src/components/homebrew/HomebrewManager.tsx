@@ -363,8 +363,8 @@ export const HomebrewManager: React.FC<HomebrewManagerProps> = ({
 
       {/* Formulario generado desde la plantilla */}
       {draft && (
-        <div className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 overflow-y-auto">
-          <div className="bg-dungeon-900 border border-dungeon-700 rounded-xl w-full max-w-2xl my-4">
+        <div className="modal-overlay z-[70]">
+          <div className="modal-panel bg-dungeon-900 border border-dungeon-700 rounded-xl max-w-2xl">
             <div className="flex items-center justify-between px-4 py-3 border-b border-dungeon-800">
               <h3 className="font-serif font-bold text-amber-400">
                 {draft.id ? 'Editar' : 'Nueva'} entrada de Homebrew

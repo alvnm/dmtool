@@ -21,4 +21,8 @@ Normas de calidad y diseño para componentes y herramientas en `dmtool`.
 - **Tema y Modo Oscuro**:
   - El tema por defecto debe derivarse de `prefers-color-scheme` si el usuario no tiene selección guardada (`dm-theme`).
   - La transición entre temas no debe causar parpadeos de hidratación (resuelto mediante script bloqueante en `<head>`).
-- **Criterio de compleción**: Acciones como copiar al portapapeles o guardar datos muestran toast de confirmación; las pantallas se adaptan a 375px y 768px sin scroll horizontal descontrolado.
+- **Modales con formularios largos**:
+  - Usar las clases compartidas `.modal-overlay` y `.modal-panel` de `globals.css`; no repetir clases sueltas en cada componente.
+  - El panel nunca supera la pantalla (`max-height` con `dvh`) y hace scroll por dentro; la capa también hace scroll y se ancla arriba en móvil.
+  - En móvil no se centra verticalmente un formulario más alto que la pantalla: se recortaría la cabecera.
+- **Criterio de compleción**: Acciones como copiar al portapapeles o guardar datos muestran toast de confirmación; las pantallas se adaptan a 375px y 768px sin scroll horizontal descontrolado. Los modales se abren completos y se recorren hasta el botón final a 320px de ancho.
