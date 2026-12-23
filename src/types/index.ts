@@ -128,6 +128,14 @@ export interface AuditLogEntry {
   summary: string;
 }
 
+/** Conjuro anunciado por el DM para el combatiente en su turno. */
+export interface CombatCast {
+  name: string;
+  level: number;
+  description: string;
+  at: number;
+}
+
 export interface Combatant {
   id: string;
   name: string;
@@ -146,6 +154,8 @@ export interface Combatant {
   condition_rounds?: Record<string, number | null>;
   /** Modificador de DEST usado por el botón "Lanzar Iniciativa". */
   dex_mod?: number;
+  /** Conjuro lanzado en el turno actual (se muestra en la fila activa). */
+  casting?: CombatCast;
   turn_order?: number;
   created_at?: string;
 }

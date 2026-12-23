@@ -1,3 +1,4 @@
+import { createBrowserClient } from '@supabase/ssr';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { assertClientSafeKey } from './keys';
 import { getRemoteConfig, hasRemoteConfig } from './remoteConfig';
@@ -31,12 +32,23 @@ export const isSupabaseConfigured = (): boolean => {
 export const isCloudConfigured = (): boolean =>
   isSupabaseConfigured() || hasRemoteConfig();
 
-function buildClient(url: string, key: string, storageKey: string): SupabaseClient {
+function buildEnvClient(url: string, key: string): SupabaseClient {
+  return createBrowserClient(url, key, {
+    auth: {
+      detectSessionInUrl: false, // evita fijar tokens en la URL (referrer leakage)
+    },
+    global: {
+      headers: { 'x-application-name': 'dm-companion' },
+    },
+  });
+}
+
+function buildRemoteClient(url: string, key: string, storageKey: string): SupabaseClient {
   return createClient(url, key, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
-      detectSessionInUrl: false, // evita fijar tokens en la URL (referrer leakage)
+      detectSessionInUrl: false,
       storageKey,
     },
     global: {
@@ -45,10 +57,10 @@ function buildClient(url: string, key: string, storageKey: string): SupabaseClie
   });
 }
 
-/** Cliente respaldado por variables de entorno (modo normal de despliegue). */
+/** Cliente respaldado por variables de entorno (modo normal de despliegue, @supabase/ssr). */
 export const supabase: SupabaseClient = isSupabaseConfigured()
-  ? buildClient(rawUrl, assertClientSafeKey(rawKey, 'NEXT_PUBLIC_SUPABASE_ANON_KEY'), 'dm-companion-auth')
-  : buildClient(PLACEHOLDER_URL, PLACEHOLDER_KEY, 'dm-companion-auth');
+  ? buildEnvClient(rawUrl, assertClientSafeKey(rawKey, 'NEXT_PUBLIC_SUPABASE_ANON_KEY'))
+  : buildRemoteClient(PLACEHOLDER_URL, PLACEHOLDER_KEY, 'dm-companion-auth');
 
 // Cliente creado con las credenciales guardadas desde el modal de ajustes.
 let remoteClient: SupabaseClient | null = null;
@@ -66,7 +78,7 @@ export function getSupabase(): SupabaseClient {
 
   const signature = `${config.url}|${config.anonKey}`;
   if (!remoteClient || remoteClientKey !== signature) {
-    remoteClient = buildClient(config.url, config.anonKey, 'dm-companion-auth-remote');
+    remoteClient = buildRemoteClient(config.url, config.anonKey, 'dm-companion-auth-remote');
     remoteClientKey = signature;
   }
   return remoteClient;

@@ -1,17 +1,40 @@
 /* Service Worker de DM Companion.
  * Objetivo: que la tablet del DM siga funcionando con mala conexión.
  *  - Navegaciones: red primero, caché como respaldo (siempre versión fresca).
- *  - Assets de Next (hasheados) y estáticos: caché primero.
- *  - API y Supabase: siempre red (nunca cachear datos privados).
+ *  - Assets de Next (hasheados), fuentes y estáticos: caché primero.
+ *  - Compendio SRD (/api/compendium): stale-while-revalidate para disponer
+ *    del bestiario/grimorio/objetos sin red.
+ *  - Resto de API y Supabase: siempre red (nunca cachear datos privados).
  */
-const CACHE = 'dm-companion-v1';
-const STATIC_ASSETS = ['/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'dm-companion-v2';
+const COMPENDIUM_CACHE = 'dm-companion-compendium-v2';
+const ACTIVE_CACHES = [CACHE, COMPENDIUM_CACHE];
+
+const SHELL_URLS = ['/', '/combat', '/login'];
+const STATIC_ASSETS = [
+  '/manifest.webmanifest',
+  '/icon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/pdf.worker.min.js',
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then(cache => cache.addAll(STATIC_ASSETS).catch(() => undefined))
+      .then(cache =>
+        Promise.allSettled(
+          [...SHELL_URLS, ...STATIC_ASSETS].map(url =>
+            fetch(url, { credentials: 'same-origin' }).then(res => {
+              if (res.ok && res.type !== 'opaqueredirect') {
+                return cache.put(url, res);
+              }
+              return undefined;
+            })
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -20,7 +43,9 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches
       .keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys =>
+        Promise.all(keys.filter(key => !ACTIVE_CACHES.includes(key)).map(key => caches.delete(key)))
+      )
       .then(() => self.clients.claim())
   );
 });
@@ -31,31 +56,54 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/')) return; // datos vivos: siempre red
+
+  // Compendio SRD público: stale-while-revalidate.
+  if (url.pathname === '/api/compendium') {
+    event.respondWith(
+      caches.open(COMPENDIUM_CACHE).then(async cache => {
+        const cached = await cache.match(request);
+        const networkPromise = fetch(request)
+          .then(response => {
+            if (response.ok) {
+              cache.put(request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cached);
+
+        return cached || networkPromise;
+      })
+    );
+    return;
+  }
+
+  // Datos vivos de usuario/sesión: siempre red.
+  if (url.pathname.startsWith('/api/')) return;
 
   // Páginas: red primero para no quedarse con HTML obsoleto.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(request, copy));
+          if (response.ok && response.type !== 'opaqueredirect') {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(request, copy));
+          }
           return response;
         })
-        .catch(() =>
-          caches.match(request).then(cached => cached || caches.match('/'))
-        )
+        .catch(() => caches.match(request).then(cached => cached || caches.match('/')))
     );
     return;
   }
 
-  const isImmutable =
+  const isStatic =
     url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/_next/data/') ||
     url.pathname.startsWith('/icon') ||
     url.pathname.startsWith('/fonts/') ||
     /\.(?:js|css|png|svg|jpg|jpeg|webp|ico|woff2?|ttf)$/i.test(url.pathname);
 
-  if (!isImmutable) return;
+  if (!isStatic) return;
 
   event.respondWith(
     caches.match(request).then(

@@ -46,7 +46,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div 
         aria-live="polite" 
-        className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4"
+        className="fixed bottom-20 md:bottom-4 right-4 mb-[env(safe-area-inset-bottom)] z-[9999] flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100vw-2rem)]"
       >
         <AnimatePresence>
           {toasts.map(t => {
@@ -77,7 +77,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => removeToast(t.id)}
-                  className="btn p-1 hover:bg-white/10 text-slate-400 hover:text-slate-200"
+                  className="btn p-1 -mr-1.5 min-w-[40px] min-h-[40px] hover:bg-white/10 text-slate-400 hover:text-slate-200"
                   aria-label="Cerrar notificación"
                 >
                   <X className="w-3.5 h-3.5" />

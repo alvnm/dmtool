@@ -165,7 +165,7 @@ export const Toolbox: React.FC<ToolboxProps> = ({ onSaveNpc }) => {
         aria-label={open ? 'Cerrar herramientas del DM' : 'Abrir herramientas del DM (dados, sonidos, reglas, nombres y NPCs)'}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
-        className="btn fixed z-50 bottom-4 right-4 mb-[env(safe-area-inset-bottom)] w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 shadow-xl shadow-amber-600/30 flex items-center justify-center border border-amber-400/60"
+        className="btn fixed z-50 bottom-20 md:bottom-4 right-4 mb-[env(safe-area-inset-bottom)] w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 shadow-xl shadow-amber-600/30 flex items-center justify-center border border-amber-400/60"
         title="Herramientas del DM: dados, sonidos, reglas, nombres y NPC al vuelo"
       >
         {open ? <X className="w-6 h-6" /> : <Dices className="w-7 h-7" />}
@@ -181,7 +181,7 @@ export const Toolbox: React.FC<ToolboxProps> = ({ onSaveNpc }) => {
             transition={{ duration: 0.18, ease: 'easeOut' }}
             role="dialog"
             aria-label="Herramientas del DM"
-            className="fixed z-50 bottom-20 right-4 mb-[env(safe-area-inset-bottom)] w-[min(22rem,calc(100vw-2rem))] max-h-[75vh] flex flex-col bg-dungeon-900 border border-dungeon-700 rounded-xl shadow-2xl overflow-hidden"
+            className="fixed z-50 bottom-36 md:bottom-20 right-4 mb-[env(safe-area-inset-bottom)] w-[min(22rem,calc(100vw-2rem))] max-h-[68vh] md:max-h-[75vh] flex flex-col bg-dungeon-900 border border-dungeon-700 rounded-xl shadow-2xl overflow-hidden"
           >
             {/* Pestañas */}
             <div className="flex border-b border-dungeon-800 overflow-x-auto">

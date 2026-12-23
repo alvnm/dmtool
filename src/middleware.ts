@@ -24,7 +24,7 @@ const PUBLIC_PATHS = [
   // enlace compartido con token de canal Realtime en la query string).
   '/combat',
 ];
-const PUBLIC_API = ['/api/auth/login', '/api/health'];
+const PUBLIC_API = ['/api/auth/login', '/api/health', '/api/compendium'];
 // Única ruta que admite subida de archivos (con lista blanca en /api/uploads).
 const UPLOAD_ROUTES = ['/api/uploads'];
 
@@ -39,9 +39,16 @@ const fetchWithTimeout: typeof fetch = (input, init) =>
   fetch(input, { ...init, signal: AbortSignal.timeout(AUTH_TIMEOUT_MS) });
 
 function clientIp(req: NextRequest): string {
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+  const vercelIp = req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
+  if (vercelIp) return vercelIp;
   const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  return req.headers.get('x-real-ip') ?? 'unknown';
+  if (forwarded) {
+    const parts = forwarded.split(',').map((part) => part.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+  return 'unknown';
 }
 
 function isPublic(pathname: string): boolean {
@@ -102,7 +109,7 @@ export async function middleware(req: NextRequest) {
       );
     }
     const declared = Number(req.headers.get('content-length') ?? '0');
-    const maxBody = isMultipart ? 1_000_000 : 100_000;
+    const maxBody = isMultipart || pathname === '/api/campaign' ? 1_000_000 : 100_000;
     if (Number.isFinite(declared) && declared > maxBody) {
       return securityHeaders(
         NextResponse.json({ error: 'Cuerpo de la solicitud demasiado grande.' }, { status: 413 })

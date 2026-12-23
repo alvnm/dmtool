@@ -10,7 +10,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { Swords, Shield, Heart, Wifi, WifiOff, Loader2, Users } from 'lucide-react';
+import { Swords, Shield, Heart, Wifi, WifiOff, Loader2, Users, BookOpen } from 'lucide-react';
 import { CONDITION_ICONS } from '@/lib/conditions';
 import { getHpPercent } from '@/lib/health';
 import {
@@ -322,6 +322,17 @@ export default function PlayerCombatView() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Conjuro anunciado por el DM en el turno */}
+                  {c.casting && (
+                    <div className="flex flex-wrap gap-1.5 mt-2.5 sm:pl-[58px]">
+                      <span className="inline-flex items-center gap-1 text-micro bg-indigo-500/15 text-indigo-300 border border-indigo-500/40 px-2 py-1 rounded">
+                        <BookOpen className="w-3 h-3" />
+                        {c.casting.name}
+                        {c.casting.level === 0 ? ' (truco)' : ` (nivel ${c.casting.level})`}
+                      </span>
+                    </div>
+                  )}
 
                   {/* Condiciones con iconos */}
                   {c.conditions.length > 0 && (

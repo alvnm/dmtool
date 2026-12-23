@@ -1,10 +1,14 @@
 /**
- * Carga del compendio SRD (bestiario + grimorio) servido por /api/compendium.
- * El compendio es la base de datos local del modo demo: si la API no está
- * disponible (ficheros no generados, error de red), la app sigue con los
- * datos de ejemplo de mockData.
+ * Carga del compendio SRD (bestiario + grimorio + objetos) servido por
+ * `/api/compendium` con caché en IndexedDB para funcionar sin red sin saturar
+ * `localStorage`.
  */
 import { Monster, OfficialItem, Spell } from '@/types';
+import {
+  getCachedCompendium,
+  saveCachedCompendium,
+  type CompendiumKind,
+} from '@/lib/compendiumStorage';
 
 interface CompendiumResponse<T> {
   kind: string;
@@ -12,12 +16,27 @@ interface CompendiumResponse<T> {
   data: T[];
 }
 
-async function fetchKind<T>(kind: 'monsters' | 'spells' | 'items'): Promise<T[]> {
-  const res = await fetch(`/api/compendium?kind=${kind}`, { credentials: 'same-origin' });
-  if (!res.ok) throw new Error(`compendium ${kind}: HTTP ${res.status}`);
-  const body = (await res.json()) as CompendiumResponse<T>;
-  if (!Array.isArray(body.data)) throw new Error(`compendium ${kind}: respuesta inválida`);
-  return body.data;
+async function fetchKind<T>(kind: CompendiumKind): Promise<T[]> {
+  try {
+    const res = await fetch(`/api/compendium?kind=${kind}`, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error(`compendium ${kind}: HTTP ${res.status}`);
+    const body = (await res.json()) as CompendiumResponse<T>;
+    if (!Array.isArray(body.data)) throw new Error(`compendium ${kind}: respuesta inválida`);
+    void saveCachedCompendium(kind, body.data);
+    return body.data;
+  } catch (err) {
+    const cached = await getCachedCompendium<T>(kind);
+    if (cached && cached.length > 0) return cached;
+    throw err;
+  }
+}
+
+export function loadCachedBestiary(): Promise<Monster[] | null> {
+  return getCachedCompendium<Monster>('monsters');
+}
+
+export function loadCachedGrimoire(): Promise<Spell[] | null> {
+  return getCachedCompendium<Spell>('spells');
 }
 
 export function loadBestiary(): Promise<Monster[]> {
@@ -61,10 +80,6 @@ export function mergeById<T extends { id: string; name: string }>(base: T[], ext
 
 /**
  * Une dos listas sólo por id, sin de-duplicar por nombre.
- *
- * Sirve para datos cuyo nombre puede repetirse legítimamente (combatientes
- * con el mismo nombre, notas con títulos iguales): con `mergeById` se
- * perderían filas válidas, así que aquí lo único que importa es la id.
  */
 export function unionById<T extends { id: string }>(base: T[], extra: T[]): T[] {
   const ids = new Set(base.map((x) => x.id));

@@ -40,6 +40,8 @@ export interface PlayerCombatant {
   is_player: boolean;
   conditions: string[];
   condition_rounds?: Record<string, number | null>;
+  /** Conjuro anunciado en el turno actual. */
+  casting?: { name: string; level: number };
 }
 
 /** Estado completo del combate publicado por el DM. */
@@ -103,6 +105,7 @@ export function sanitizeCombatState(source: ShareSource): SharedCombatState {
       is_player: c.is_player,
       conditions: c.conditions,
       condition_rounds: c.condition_rounds,
+      ...(c.casting ? { casting: { name: c.casting.name, level: c.casting.level } } : {}),
     })),
   };
 }
@@ -146,6 +149,33 @@ export function broadcastCombatState(
   });
 }
 
+function isPlayerCombatant(value: unknown): value is PlayerCombatant {
+  if (!value || typeof value !== 'object') return false;
+  const c = value as Partial<PlayerCombatant>;
+  return (
+    typeof c.id === 'string' &&
+    typeof c.name === 'string' &&
+    typeof c.initiative === 'number' &&
+    Number.isFinite(c.initiative) &&
+    typeof c.hp_max === 'number' &&
+    Number.isFinite(c.hp_max) &&
+    (c.hp_current === null || (typeof c.hp_current === 'number' && Number.isFinite(c.hp_current))) &&
+    (c.hp_temp === undefined || (typeof c.hp_temp === 'number' && Number.isFinite(c.hp_temp))) &&
+    typeof c.ac === 'number' &&
+    Number.isFinite(c.ac) &&
+    typeof c.is_player === 'boolean' &&
+    Array.isArray(c.conditions) &&
+    c.conditions.every(cond => typeof cond === 'string') &&
+    (c.casting === undefined || (
+      typeof c.casting === 'object' &&
+      c.casting !== null &&
+      typeof c.casting.name === 'string' &&
+      typeof c.casting.level === 'number' &&
+      Number.isFinite(c.casting.level)
+    ))
+  );
+}
+
 /** Valida un estado recibido por broadcast antes de pintarlo. */
 export function isSharedCombatState(value: unknown): value is SharedCombatState {
   if (!value || typeof value !== 'object') return false;
@@ -153,7 +183,13 @@ export function isSharedCombatState(value: unknown): value is SharedCombatState 
   return (
     s.v === 1 &&
     typeof s.round === 'number' &&
+    Number.isFinite(s.round) &&
     typeof s.turnIndex === 'number' &&
-    Array.isArray(s.combatants)
+    Number.isFinite(s.turnIndex) &&
+    typeof s.hideEnemyHp === 'boolean' &&
+    typeof s.updatedAt === 'number' &&
+    Number.isFinite(s.updatedAt) &&
+    Array.isArray(s.combatants) &&
+    s.combatants.every(isPlayerCombatant)
   );
 }

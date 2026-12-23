@@ -6,8 +6,8 @@ import './globals.css';
 // src/app/fonts con fallback ajustado para evitar saltos de layout.
 const inter = localFont({
   src: [
-    { path: './fonts/Inter-Regular.ttf', weight: '400', style: 'normal' },
-    { path: './fonts/Inter-Bold.ttf', weight: '700', style: 'normal' },
+    { path: './fonts/Inter-Regular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/Inter-Bold.woff2', weight: '700', style: 'normal' },
   ],
   variable: '--font-inter',
   display: 'swap',
@@ -15,7 +15,7 @@ const inter = localFont({
 });
 
 const cinzel = localFont({
-  src: [{ path: './fonts/Cinzel-Bold.ttf', weight: '700', style: 'normal' }],
+  src: [{ path: './fonts/Cinzel-Bold.woff2', weight: '700', style: 'normal' }],
   variable: '--font-cinzel',
   display: 'swap',
   preload: true,

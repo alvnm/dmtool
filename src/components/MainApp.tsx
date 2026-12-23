@@ -6,12 +6,12 @@ import {
   LayoutDashboard, Swords, Backpack, Skull, 
   Users, BookOpen, Database, Sparkles, LogOut,
   UserCheck, Gift, Settings, Search, Maximize2, Minimize2, Download,
-  FlaskConical
+  FlaskConical, WifiOff
 } from 'lucide-react';
 import { getSupabase, isCloudConfigured } from '@/lib/supabase/client';
 import { usePersistentState, readStorage, writeStorage } from '@/lib/usePersistentState';
 import { useCampaignData } from '@/lib/useCampaignData';
-import { monsterToCombatant } from '@/lib/combat';
+import { monsterCopiesToCombatants } from '@/lib/combat';
 import { sortCombatantsPreservingTurn } from '@/lib/combatOrdering';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { useI18n } from '@/lib/i18n';
@@ -20,7 +20,7 @@ import { Globe } from 'lucide-react';
 import { useToast } from '@/components/Toast';
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
-import { Monster } from '@/types';
+import { Monster, Spell } from '@/types';
 import { DmDashboard } from '@/components/dashboard/DmDashboard';
 import type { PaletteTabId } from '@/components/CommandPalette';
 
@@ -77,13 +77,25 @@ export default function MainApp() {
   } = useCampaignData();
 
   const [loggingOut, setLoggingOut] = useState(false);
-  const { success, info } = useToast();
+  const { success, error } = useToast();
 
   // UI state
   const [focusMode, setFocusMode] = usePersistentState<boolean>('focus-mode', false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [highlightNoteId, setHighlightNoteId] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(true);
+
+  useEffect(() => {
+    const updateOnline = () => setIsOnline(navigator.onLine);
+    updateOnline();
+    window.addEventListener('online', updateOnline);
+    window.addEventListener('offline', updateOnline);
+    return () => {
+      window.removeEventListener('online', updateOnline);
+      window.removeEventListener('offline', updateOnline);
+    };
+  }, []);
 
 
   // Bestiario, grimorio y nube se cargan dentro de useCampaignData.
@@ -119,7 +131,7 @@ export default function MainApp() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [exportCampaign]);
+  }, [exportCampaign, success]);
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -133,17 +145,47 @@ export default function MainApp() {
     }
   };
 
-  const handleSendMonsterToCombat = (monster: Monster) => {
+  const handleSendMonsterToCombat = (monster: Monster, count = 1) => {
     const activeIndex = readStorage<number>('turn-index', 0);
     const activeId = combatants[activeIndex]?.id;
+    const copies = monsterCopiesToCombatants(monster, count);
     const { combatants: updated, turnIndex } = sortCombatantsPreservingTurn(
-      [...combatants, monsterToCombatant(monster)],
+      [...combatants, ...copies],
       activeId,
     );
     setCombatants(updated);
     writeStorage('turn-index', turnIndex);
     setActiveTab('initiative');
-    success(`¡${monster.name} añadido a iniciativa!`);
+    success(
+      copies.length === 1
+        ? `¡${monster.name} añadido a iniciativa!`
+        : `¡${copies.length} copias de ${monster.name} añadidas a iniciativa!`
+    );
+  };
+
+  /** Anuncia un conjuro lanzado por el combatiente con el turno activo. */
+  const handleCastSpell = (spell: Spell) => {
+    const activeIndex = readStorage<number>('turn-index', 0);
+    const active = combatants[activeIndex];
+    if (!active) {
+      error('Añade combatientes a Iniciativa antes de lanzar un conjuro.');
+      return;
+    }
+    setCombatants(combatants.map(c => (
+      c.id === active.id
+        ? {
+            ...c,
+            casting: {
+              name: spell.name,
+              level: spell.level,
+              description: spell.description,
+              at: Date.now(),
+            },
+          }
+        : c
+    )));
+    setActiveTab('initiative');
+    success(`«${spell.name}» lanzado por ${active.name}.`);
   };
 
   const NAV_ITEMS: Array<{
@@ -174,6 +216,9 @@ export default function MainApp() {
             combatants={combatants}
             monsters={monsters}
             npcs={npcs}
+            party={party}
+            spells={spells}
+            homebrew={homebrew}
             onUpdateCombatants={setCombatants}
           />
         );
@@ -203,7 +248,7 @@ export default function MainApp() {
       case 'npcs':
         return <NpcManager npcs={npcs} onUpdateNpcs={setNpcs} />;
       case 'spells':
-        return <Spellbook spells={spells} onUpdateSpells={setSpells} />;
+        return <Spellbook spells={spells} onUpdateSpells={setSpells} onCastSpell={handleCastSpell} />;
       case 'books':
         return <BookLibrary />;
       case 'homebrew':
@@ -214,6 +259,7 @@ export default function MainApp() {
             onImportMonster={monster => setMonsters(prev => [...prev, monster])}
             onImportItem={item => setItems(prev => [...prev, item])}
             onImportSpell={spell => setSpells(prev => [...prev, spell])}
+            onSendMonsterToCombat={monster => handleSendMonsterToCombat(monster, 1)}
           />
         );
       case 'party':
@@ -377,7 +423,7 @@ export default function MainApp() {
             <div className="flex flex-wrap items-center justify-end gap-1.5 pl-1 ml-auto">
               <button
                 onClick={() => setPaletteOpen(true)}
-                className="btn btn-secondary flex items-center gap-1.5 px-2.5 py-1.5 rounded-full"
+                className="btn btn-secondary flex items-center gap-1.5 px-2.5 py-1.5 rounded-full min-w-[40px] min-h-[40px] md:min-w-0 md:min-h-[34px]"
                 title={t("searchTooltip")} aria-label={t("searchTooltip")}
               >
                 <Search className="w-3.5 h-3.5" />
@@ -387,7 +433,7 @@ export default function MainApp() {
 
               <button
               onClick={exportCampaign}
-              className="btn btn-secondary hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full"
+              className="btn btn-secondary hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full min-w-[40px] min-h-[40px] md:min-w-0 md:min-h-[34px]"
               title={t("downloadTooltip")} aria-label={t("downloadTooltip")}
               >
                 <Download className="w-3.5 h-3.5" />
@@ -398,7 +444,7 @@ export default function MainApp() {
                 type="button"
                 onClick={toggleLanguage}
                 title={t('langTooltip')}
-                className="btn btn-secondary flex items-center gap-1 px-2.5 py-1 rounded-full"
+                className="btn btn-secondary flex items-center gap-1 px-2.5 py-1 rounded-full min-h-[40px] md:min-h-[34px]"
               >
                 <Globe className="w-3.5 h-3.5 text-amber-400" />
                 <span>{language.toUpperCase()}</span>
@@ -406,10 +452,23 @@ export default function MainApp() {
 
               <ThemeToggle />
 
-              {/* Estado de sincronización en la nube */}
+              {/* Indicador offline visible en cualquier pantalla */}
+              {!isOnline && (
+                <span
+                  role="status"
+                  className="flex items-center gap-1 text-micro px-2.5 py-1 rounded-full font-medium border bg-amber-950/80 text-amber-300 border-amber-700/80"
+                  title="Sin conexión a internet: los cambios se guardan en este navegador"
+                >
+                  <WifiOff className="w-3 h-3 shrink-0" />
+                  <span>Sin red</span>
+                </span>
+              )}
+
+              {/* Estado de lectura en la nube (visible también en móvil) */}
               {supabaseActive && (
                 <span
-                  className={`hidden xl:flex items-center gap-1.5 text-micro px-2.5 py-1 rounded-full font-medium border ${
+                  role="status"
+                  className={`flex items-center gap-1.5 text-micro px-2.5 py-1 rounded-full font-medium border ${
                     syncStatus === 'error'
                       ? 'bg-red-950 text-red-300 border-red-800'
                       : syncStatus === 'saving'
@@ -418,14 +477,38 @@ export default function MainApp() {
                       ? 'bg-emerald-950/70 text-emerald-300 border-emerald-800'
                       : 'bg-dungeon-800 text-slate-400 border-dungeon-700'
                   }`}
-                  title={syncStatus === 'error' && syncError ? `Error de sincronización: ${syncError}` : undefined}
+                  title={
+                    syncStatus === 'error' && syncError
+                      ? `Error de sincronización: ${syncError}`
+                      : syncStatus === 'saved'
+                      ? 'Sincronizado con Supabase'
+                      : undefined
+                  }
                 >
                   {syncStatus === 'saving' && (
-                    <><Loader2 className="w-3 h-3 animate-spin" /> Sincronizando…</>
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+                      <span className="hidden sm:inline">Sincronizando…</span>
+                    </>
                   )}
-                  {syncStatus === 'error' && <>⚠ Error de sync</>}
-                  {syncStatus === 'saved' && <>✓ Sincronizado</>}
-                  {syncStatus === 'idle' && <>En espera…</>}
+                  {syncStatus === 'error' && (
+                    <>
+                      <span aria-hidden="true">⚠</span>
+                      <span className="hidden sm:inline">Error de sync</span>
+                    </>
+                  )}
+                  {syncStatus === 'saved' && (
+                    <>
+                      <span aria-hidden="true">✓</span>
+                      <span className="hidden sm:inline">Sincronizado</span>
+                    </>
+                  )}
+                  {syncStatus === 'idle' && (
+                    <>
+                      <span className="hidden sm:inline">En espera</span>
+                      <span className="sm:hidden">…</span>
+                    </>
+                  )}
                 </span>
               )}
               
@@ -433,7 +516,7 @@ export default function MainApp() {
               {/* Estado del almacenamiento + acceso a ajustes */}
               <button
                 onClick={() => setSettingsOpen(true)}
-                className={`flex items-center gap-1.5 text-xs px-3 py-1 rounded-full font-medium border transition ${
+                className={`flex items-center gap-1.5 text-xs px-3 py-1 rounded-full font-medium border transition min-h-[40px] md:min-h-[34px] ${
                   supabaseActive
                     ? 'bg-emerald-950 text-emerald-300 border-emerald-800 hover:bg-emerald-900'
                     : 'bg-amber-950/60 text-amber-300 border-amber-800/80 hover:bg-amber-900/60'
@@ -452,8 +535,8 @@ export default function MainApp() {
 
               <button
                 onClick={() => setFocusMode(true)}
-                className="btn btn-secondary flex items-center gap-1.5 px-2.5 py-1.5 rounded-full"
-                title={t("focusTooltip")}
+                className="btn btn-secondary flex items-center gap-1.5 px-2.5 py-1.5 rounded-full min-w-[40px] min-h-[40px] md:min-w-0 md:min-h-[34px]"
+                title={t("focusTooltip")} aria-label={t("focusTooltip")}
               >
                 <Maximize2 className="w-3.5 h-3.5" />
                 <span className="hidden lg:inline">{t("focus")}</span>
@@ -463,8 +546,8 @@ export default function MainApp() {
                 <button
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="btn btn-secondary flex items-center gap-1.5 px-3 py-1.5 rounded-full disabled:opacity-60"
-                  title="Cerrar sesión"
+                  className="btn btn-secondary flex items-center gap-1.5 px-3 py-1.5 rounded-full disabled:opacity-60 min-w-[40px] min-h-[40px] md:min-w-0 md:min-h-[34px]"
+                  title="Cerrar sesión" aria-label="Cerrar sesión"
                 >
                   <LogOut className="w-3.5 h-3.5" /> <span className="hidden md:inline">{t("logout")}</span>
                 </button>
@@ -478,15 +561,15 @@ export default function MainApp() {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
-                    isActive
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'text-slate-400 hover:bg-dungeon-800'
-                  }`}
-                >
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`flex items-center gap-1 px-2.5 py-1.5 min-h-[40px] rounded-lg text-xs font-semibold whitespace-nowrap ${
+                      isActive
+                        ? 'bg-amber-500 text-slate-950'
+                        : 'text-slate-400 hover:bg-dungeon-800'
+                    }`}
+                  >
                   <Icon className="w-3.5 h-3.5" />
                   {item.label}
                 </button>
@@ -516,7 +599,7 @@ export default function MainApp() {
               </button>
               <button
                 onClick={dismissStorageAlert}
-                className="btn text-amber-400 hover:text-amber-200 px-2 py-1" aria-label="Descartar aviso"
+                className="btn text-amber-400 hover:text-amber-200 min-w-[40px] min-h-[40px] px-2 py-1" aria-label="Descartar aviso"
               >
                 ✕
               </button>
@@ -611,10 +694,15 @@ export default function MainApp() {
 
       {/* Barra de navegación inferior fija para móviles (Bottom Navigation Bar) */}
       {!focusMode && (
-        <nav aria-label="Navegación móvil inferior" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-dungeon-950/95 backdrop-blur-lg border-t border-dungeon-800/80 px-2 py-1.5 flex items-center justify-around shadow-2xl">
+        <nav
+          aria-label="Navegación móvil inferior"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-dungeon-950/95 backdrop-blur-lg border-t border-dungeon-800/80 px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] flex items-center justify-around shadow-2xl"
+        >
           <button
+            type="button"
             onClick={() => setActiveTab('dashboard')}
-            className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-lg text-[10px] font-semibold transition ${
+            aria-current={activeTab === 'dashboard' ? 'page' : undefined}
+            className={`flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-semibold transition ${
               activeTab === 'dashboard' ? 'text-amber-400' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -622,20 +710,24 @@ export default function MainApp() {
             <span>Panel</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('initiative')}
-            className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-lg text-[10px] font-semibold transition relative ${
+            aria-current={activeTab === 'initiative' ? 'page' : undefined}
+            className={`flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-semibold transition relative ${
               activeTab === 'initiative' ? 'text-amber-400' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Swords className="w-4 h-4" />
             <span>Combate</span>
             {combatants.length > 0 && (
-              <span className="absolute top-0 right-1 w-2 h-2 rounded-full bg-red-500" />
+              <span className="absolute top-1 right-1.5 w-2 h-2 rounded-full bg-red-500" />
             )}
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('party')}
-            className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-lg text-[10px] font-semibold transition ${
+            aria-current={activeTab === 'party' ? 'page' : undefined}
+            className={`flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-semibold transition ${
               activeTab === 'party' ? 'text-amber-400' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -643,8 +735,10 @@ export default function MainApp() {
             <span>Grupo</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('inventory')}
-            className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-lg text-[10px] font-semibold transition ${
+            aria-current={activeTab === 'inventory' ? 'page' : undefined}
+            className={`flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-semibold transition ${
               activeTab === 'inventory' ? 'text-amber-400' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -652,8 +746,9 @@ export default function MainApp() {
             <span>Objetos</span>
           </button>
           <button
+            type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex flex-col items-center gap-0.5 py-1 px-2 rounded-lg text-[10px] font-semibold text-slate-400 hover:text-amber-400 transition"
+            className="flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-semibold text-slate-400 hover:text-amber-400 transition"
           >
             <Search className="w-4 h-4" />
             <span>Buscar</span>

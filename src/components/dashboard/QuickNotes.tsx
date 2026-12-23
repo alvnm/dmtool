@@ -6,6 +6,7 @@ import { DMNote } from '@/types';
 import { FileText, Plus, Pin, Trash2, Edit2, CheckCircle2 } from 'lucide-react';
 import { useToast } from '@/components/Toast';
 import { EmptyState } from '@/components/EmptyState';
+import { Modal } from '@/components/Modal';
 
 interface QuickNotesProps {
   notes: DMNote[];
@@ -215,9 +216,12 @@ export const QuickNotes: React.FC<QuickNotesProps> = ({
       )}
 
       {/* Modal Add Note */}
-      {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-panel card p-6 max-w-md w-full shadow-2xl space-y-4">
+      <Modal
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        ariaLabel={editingNoteId ? 'Editar Nota de Campaña' : 'Nueva Nota de Campaña'}
+        panelClassName="card p-6 max-w-md w-full shadow-2xl space-y-4"
+      >
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               {editingNoteId ? 'Editar Nota de Campaña' : 'Nueva Nota de Campaña'}
             </h3>
@@ -291,9 +295,7 @@ export const QuickNotes: React.FC<QuickNotesProps> = ({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

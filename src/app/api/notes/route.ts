@@ -7,9 +7,9 @@
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient, serverSupabaseConfigured } from '@/lib/supabase/server';
-import { decryptField, encryptField } from '@/lib/security/crypto';
-import { escapeHtml } from '@/lib/security/sanitize';
-import { invalid, isBool, isIntInRange, isPlainObject, isText, isUuid, pick } from '@/lib/security/validate';
+import { encryptField } from '@/lib/security/crypto';
+import { decodeNoteRows, type RawNoteRow } from '@/lib/notes';
+import { invalid, isBool, isPlainObject, isText, isUuid, pick } from '@/lib/security/validate';
 
 export const runtime = 'nodejs';
 
@@ -49,14 +49,17 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Error al leer las notas.' }, { status: 500 });
   }
 
-  const notes = (data ?? []).map((row) => ({
-    ...row,
-    content: decryptField(row.content ?? ''),
-    // El HTML generado por usuarios se marca escapado en el servidor.
-    title_html: escapeHtml(row.title),
-  }));
+  const { notes, failedCount } = decodeNoteRows((data ?? []) as RawNoteRow[]);
 
-  const res = NextResponse.json({ data: notes, count: notes.length, limit, offset });
+  const res = NextResponse.json({
+    data: notes,
+    count: notes.length,
+    limit,
+    offset,
+    ...(failedCount > 0
+      ? { warnings: [`${failedCount} nota(s) no se pudieron descifrar.`] }
+      : {}),
+  });
   res.headers.set('Cache-Control', 'no-store');
   return res;
 }

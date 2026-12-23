@@ -7,6 +7,7 @@ import { StatBlockCard } from '@/components/statblock/StatBlockCard';
 import { exportNpc, parseCreatures, readFileText } from '@/lib/statblockJson';
 import { useToast } from '@/components/Toast';
 import { EmptyState } from '@/components/EmptyState';
+import { Modal } from '@/components/Modal';
 import { 
   Users, Plus, Search, MapPin, Eye, EyeOff, 
   Trash2, Edit2, ShieldAlert, HeartHandshake, UserCheck, Flame,
@@ -422,9 +423,12 @@ export const NpcManager: React.FC<NpcManagerProps> = ({
       )}
 
       {/* Modal Add/Edit NPC */}
-      {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-panel card p-6 max-w-4xl w-full shadow-2xl space-y-4">
+      <Modal
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        ariaLabel={editingNpc ? 'Editar Ficha de NPC' : 'Crear Nuevo NPC'}
+        panelClassName="card p-6 max-w-4xl w-full shadow-2xl space-y-4"
+      >
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               {editingNpc ? 'Editar Ficha de NPC' : 'Crear Nuevo NPC'}
             </h3>
@@ -602,9 +606,7 @@ export const NpcManager: React.FC<NpcManagerProps> = ({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

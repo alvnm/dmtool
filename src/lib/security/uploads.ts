@@ -20,7 +20,20 @@ export type UploadCheck =
   | { ok: false; reason: string };
 
 function matchesMagic(bytes: Uint8Array, signatures: number[][]): boolean {
-  return signatures.some((sig) => sig.every((b, i) => bytes[i] === b));
+  return signatures.some(
+    (sig) => bytes.length >= sig.length && sig.every((b, i) => bytes[i] === b)
+  );
+}
+
+function isValidWebp(bytes: Uint8Array): boolean {
+  // RIFF....WEBP
+  return (
+    bytes.length >= 12 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  );
 }
 
 /** Valida tipo (por firma binaria), tamaño y genera un nombre aleatorio. */
@@ -45,7 +58,7 @@ export function checkUpload(params: {
   if (/[\\/]|^\.+$/.test(filename)) {
     return { ok: false, reason: 'Nombre de archivo inválido.' };
   }
-  if (!matchesMagic(bytes, allowed.magic)) {
+  if (!matchesMagic(bytes, allowed.magic) || (declaredType === 'image/webp' && !isValidWebp(bytes))) {
     return { ok: false, reason: 'El contenido del archivo no coincide con el tipo declarado.' };
   }
 

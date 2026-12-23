@@ -7,8 +7,10 @@ import { CharacterSheet, Combatant, InventoryItem, PartyMember } from '@/types';
 import { readStorage, writeStorage } from '@/lib/usePersistentState';
 import { deleteSheetFile, getSheetFile, saveSheetFile } from '@/lib/sheetStorage';
 import { sortCombatantsPreservingTurn } from '@/lib/combatOrdering';
+import { partyMemberToCombatant } from '@/lib/combat';
 import { getHpPercent } from '@/lib/health';
 import { useToast } from '@/components/Toast';
+import { Modal } from '@/components/Modal';
 
 export type { PartyMember };
 
@@ -262,25 +264,37 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
       toast.info(`«${m.name}» ya está en el combate.`);
       return;
     }
-    const newCombatant: Combatant = {
-      id: `combatant-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-      name: m.name,
-      initiative: m.initiative || 10,
-      hp_current: m.maxHp,
-      hp_max: m.maxHp,
-      ac: m.ac,
-      is_player: true,
-      conditions: [],
-    };
     const activeIndex = readStorage<number>('turn-index', 0);
     const activeId = combatants[activeIndex]?.id;
     const { combatants: updated, turnIndex } = sortCombatantsPreservingTurn(
-      [...combatants, newCombatant],
+      [...combatants, partyMemberToCombatant(m)],
       activeId,
     );
     onUpdateCombatants(updated);
     writeStorage('turn-index', turnIndex);
     toast.success(`«${m.name}» añadido a la lista de iniciativa.`);
+  };
+
+  /** Envía de una vez todos los PJ del grupo que aún no están en combate. */
+  const sendAllToCombat = () => {
+    const pending = members.filter(m => !inCombat(m));
+    if (pending.length === 0) {
+      toast.info(members.length === 0 ? 'El grupo está vacío.' : 'Todo el grupo ya está en el combate.');
+      return;
+    }
+    const activeIndex = readStorage<number>('turn-index', 0);
+    const activeId = combatants[activeIndex]?.id;
+    const { combatants: updated, turnIndex } = sortCombatantsPreservingTurn(
+      [...combatants, ...pending.map(partyMemberToCombatant)],
+      activeId,
+    );
+    onUpdateCombatants(updated);
+    writeStorage('turn-index', turnIndex);
+    toast.success(
+      pending.length === 1
+        ? `«${pending[0].name}» añadido a la lista de iniciativa.`
+        : `${pending.length} PJ añadidos a la lista de iniciativa.`
+    );
   };
 
   const removeFromCombat = (m: PartyMember) => {
@@ -304,12 +318,23 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
             </p>
           </div>
         </div>
-        <button
-          onClick={openAdd}
-          className="btn flex items-center justify-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 px-3 py-2 text-sm border border-amber-500/30"
-        >
-          <Plus className="w-4 h-4" /> Nuevo PJ
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          {members.length > 0 && (
+            <button
+              onClick={sendAllToCombat}
+              className="btn flex items-center justify-center gap-1.5 bg-dungeon-800 hover:bg-dungeon-700 text-amber-300 px-3 py-2 text-sm border border-dungeon-700"
+              title="Añadir a Iniciativa a todos los PJ que aún no están en combate"
+            >
+              <Swords className="w-4 h-4" /> Enviar grupo a Iniciativa
+            </button>
+          )}
+          <button
+            onClick={openAdd}
+            className="btn flex items-center justify-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 px-3 py-2 text-sm border border-amber-500/30"
+          >
+            <Plus className="w-4 h-4" /> Nuevo PJ
+          </button>
+        </div>
       </div>
 
       {members.length === 0 ? (
@@ -487,9 +512,12 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
       )}
 
       {/* Modal alta/edición */}
-      {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-panel card p-6 max-w-md w-full shadow-2xl space-y-4">
+      <Modal
+        open={isModalOpen}
+        onClose={closeModal}
+        ariaLabel={editingId ? 'Editar personaje' : 'Añadir personaje jugador'}
+        panelClassName="card p-6 max-w-md w-full shadow-2xl space-y-4"
+      >
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               {editingId ? 'Editar personaje' : 'Añadir personaje jugador'}
             </h3>
@@ -657,14 +685,18 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* Visor de hoja de personaje */}
-      {viewingSheet && (
-        <div className="modal-overlay bg-black/80">
-          <div className="modal-panel card p-4 max-w-3xl w-full flex flex-col gap-3 shadow-2xl">
+      <Modal
+        open={Boolean(viewingSheet)}
+        onClose={() => setViewingSheet(null)}
+        ariaLabel={viewingSheet ? `Hoja de ${viewingSheet.memberName}` : 'Hoja de personaje'}
+        overlayClassName="bg-black/80"
+        panelClassName="card p-4 max-w-3xl w-full flex flex-col gap-3 shadow-2xl"
+      >
+        {viewingSheet && (
+          <>
             <div className="flex items-center justify-between gap-2 border-b border-dungeon-800 pb-2">
               <div className="min-w-0">
                 <h3 className="text-sm font-bold text-slate-100 truncate flex items-center gap-1.5">
@@ -677,14 +709,15 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
                 <a
                   href={sheetPreviewUrl ?? undefined}
                   download={viewingSheet.sheet.name}
-                  className={`btn btn-icon text-slate-400 hover:text-sky-400 ${sheetPreviewUrl ? '' : 'opacity-40 pointer-events-none'}`}
+                  className={`btn btn-icon min-w-[40px] min-h-[40px] text-slate-400 hover:text-sky-400 ${sheetPreviewUrl ? '' : 'opacity-40 pointer-events-none'}`}
                   title="Descargar hoja" aria-label="Descargar hoja"
                 >
                   <Download className="w-4 h-4" />
                 </a>
                 <button
+                  type="button"
                   onClick={() => setViewingSheet(null)}
-                  className="btn btn-icon text-slate-400 hover:text-red-400"
+                  className="btn btn-icon min-w-[40px] min-h-[40px] text-slate-400 hover:text-red-400"
                   title="Cerrar" aria-label="Cerrar"
                 >
                   <X className="w-4 h-4" />
@@ -711,9 +744,9 @@ export const PartyManager: React.FC<PartyManagerProps> = ({
                 />
               )}
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 };

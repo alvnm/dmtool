@@ -9,6 +9,7 @@ import { StatBlockCard } from '@/components/statblock/StatBlockCard';
 import { exportMonster, parseCreatures, readFileText } from '@/lib/statblockJson';
 import { useToast } from '@/components/Toast';
 import { EmptyState } from '@/components/EmptyState';
+import { Modal } from '@/components/Modal';
 import { 
   Skull, Plus, Search, Shield, Heart, Zap, 
   Swords, Trash2, Download, Upload, Pencil
@@ -17,7 +18,7 @@ import {
 interface MonsterCompendiumProps {
   monsters: Monster[];
   onUpdateMonsters: (monsters: Monster[]) => void;
-  onSendToCombat: (monster: Monster) => void;
+  onSendToCombat: (monster: Monster, count?: number) => void;
 }
 
 export const MonsterCompendium: React.FC<MonsterCompendiumProps> = ({
@@ -28,6 +29,8 @@ export const MonsterCompendium: React.FC<MonsterCompendiumProps> = ({
   const toast = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCr, setSelectedCr] = useState<string>('Todos');
+  // Copias que se envían al combate con el botón "Llevar al Combate".
+  const [combatCopies, setCombatCopies] = useState<number>(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [selectedMonsterForView, setSelectedMonsterForView] = useState<Monster | null>(null);
@@ -197,6 +200,25 @@ export const MonsterCompendium: React.FC<MonsterCompendiumProps> = ({
                 <option key={c} value={c}>CR: {c}</option>
               ))}
             </select>
+
+            <label
+              className="flex items-center gap-1.5 text-xs text-slate-400"
+              title="Cuántas copias se añaden a Iniciativa al pulsar «Llevar al Combate»"
+            >
+              <span className="hidden sm:inline">Copias</span>
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={combatCopies}
+                onChange={e => {
+                  const next = Math.floor(Number(e.target.value));
+                  setCombatCopies(Number.isFinite(next) ? Math.min(20, Math.max(1, next)) : 1);
+                }}
+                className="input w-14 px-2 py-2 text-center"
+                aria-label="Copias del monstruo para llevar al combate"
+              />
+            </label>
 
 
           <button
@@ -375,11 +397,12 @@ export const MonsterCompendium: React.FC<MonsterCompendiumProps> = ({
             {/* Bottom Actions */}
             <div className="flex items-center justify-between border-t border-dungeon-800 pt-3">
               <button
-                onClick={() => onSendToCombat(m)}
+                onClick={() => onSendToCombat(m, combatCopies)}
                 className="btn flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 px-3 py-1.5"
+                title={combatCopies > 1 ? `Añadir ${combatCopies} copias a Iniciativa` : 'Añadir a Iniciativa'}
               >
                 <Swords className="w-3.5 h-3.5" />
-                Llevar al Combate
+                Llevar al Combate{combatCopies > 1 ? ` ×${combatCopies}` : ''}
               </button>
 
               <div className="flex items-center gap-1">
@@ -424,9 +447,15 @@ export const MonsterCompendium: React.FC<MonsterCompendiumProps> = ({
       )}
 
       {/* Modal: Create Monster Form */}
-      {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-panel card p-6 max-w-4xl w-full shadow-2xl space-y-4">
+      <Modal
+        open={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        ariaLabel={editingId ? 'Editar Criatura' : 'Crear Nueva Criatura'}
+        panelClassName="card p-6 max-w-4xl w-full shadow-2xl space-y-4"
+      >
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               {editingId ? 'Editar Criatura' : 'Crear Nueva Criatura / Monstruo Personalizado'}
             </h3>
@@ -553,9 +582,7 @@ export const MonsterCompendium: React.FC<MonsterCompendiumProps> = ({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

@@ -56,7 +56,7 @@ export const ThemeToggle: React.FC = () => {
       aria-pressed={isParchment}
       aria-label={isParchment ? t('themeLight') : t('themeDark')}
       title={isParchment ? t('themeLightActive') : t('themeDarkActive')}
-      className="btn btn-secondary flex items-center justify-center p-1.5 rounded-full"
+      className="btn btn-secondary flex items-center justify-center p-1.5 rounded-full min-w-[40px] min-h-[40px] md:min-w-0 md:min-h-[34px]"
     >
       {isParchment ? (
         <Moon className="w-3.5 h-3.5 text-amber-400" />

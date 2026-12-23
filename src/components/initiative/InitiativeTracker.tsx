@@ -2,19 +2,35 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Combatant, Monster, NPC } from '@/types';
+import { Combatant, HomebrewEntry, Monster, NPC, PartyMember, Spell } from '@/types';
 import { rollD20 } from '@/lib/dice';
-import { formatMod, monsterToCombatant, npcToCombatant, sortCombatants } from '@/lib/combat';
+import {
+  monsterCopiesToCombatants,
+  npcToCombatant,
+  partyMemberToCombatant,
+  sortCombatants,
+} from '@/lib/combat';
+import { homebrewToMonster, homebrewToSpell } from '@/lib/homebrew';
+import {
+  addEncounterTemplate,
+  createEncounterTemplate,
+  instantiateEncounterTemplate,
+  type EncounterTemplate,
+} from '@/lib/encounters';
 import { sortCombatantsPreservingTurn } from '@/lib/combatOrdering';
 import { getHpPercent } from '@/lib/health';
 import { 
   Swords, Plus, Trash2, Shield, Heart, ArrowRight, ArrowLeft,
   RotateCcw, Sparkles, Search, UserCheck, Skull, Dices, Timer, Maximize2, Minimize2,
   Share2, Link2, Copy, Eye, EyeOff, Radio, Check,
-  GripVertical, ChevronUp, ChevronDown
+  GripVertical, ChevronUp, ChevronDown,
+  Bookmark, BookOpen, Users, FlaskConical
 } from 'lucide-react';
 import { usePersistentState } from '@/lib/usePersistentState';
 import { useToast } from '@/components/Toast';
+import { Modal } from '@/components/Modal';
+import { InitiativeImportModal } from '@/components/initiative/InitiativeImportModal';
+import { EncounterTemplatesModal } from '@/components/initiative/EncounterTemplatesModal';
 import { AVAILABLE_CONDITIONS, CONDITION_ICONS } from '@/lib/conditions';
 import {
   getOrCreateShareToken,
@@ -31,8 +47,12 @@ interface InitiativeTrackerProps {
   combatants: Combatant[];
   monsters: Monster[];
   npcs: NPC[];
+  party: PartyMember[];
+  spells: Spell[];
+  homebrew: HomebrewEntry[];
   onUpdateCombatants: (combatants: Combatant[]) => void;
 }
+
 
 // Duraciones por defecto (en rondas) que el DM puede ciclar con un clic.
 const DURATION_CYCLE: Array<number | null> = [3, 1, 2, 4, 5, 10, null];
@@ -42,6 +62,9 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   combatants,
   monsters,
   npcs,
+  party,
+  spells,
+  homebrew,
   onUpdateCombatants,
 }) => {
   const toast = useToast();
@@ -50,7 +73,10 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
   const [round, setRound] = usePersistentState<number>('round', 1);
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState<boolean>(false);
-  const [importSearchTerm, setImportSearchTerm] = useState<string>('');
+  // Plantillas de encuentro guardadas en este navegador.
+  const [templates, setTemplates] = usePersistentState<EncounterTemplate[]>('encounter-templates', []);
+  const [isTemplatesModalOpen, setIsTemplatesModalOpen] = useState<boolean>(false);
+  const [templateName, setTemplateName] = useState<string>('');
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   // Reordenación manual: arrastrar y soltar (ratón) + flechas (teclado/táctil).
   const [dragId, setDragId] = useState<string | null>(null);
@@ -368,30 +394,111 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
     resetForm();
   };
 
-  const handleImportMonster = (monster: Monster) => {
-    const imported = monsterToCombatant(monster);
+  /** Añade uno o varios combatientes conservando el turno activo. */
+  const addToScene = (added: Combatant[], message: string) => {
+    if (added.length === 0) return;
     const activeId = combatants[currentTurnIndex]?.id;
     const { combatants: updated, turnIndex } = sortCombatantsPreservingTurn(
-      [...combatants, imported],
+      [...combatants, ...added],
       activeId,
     );
-
     onUpdateCombatants(updated);
     setCurrentTurnIndex(turnIndex);
-    toast.success(`${imported.name} añadido a la escena.`);
+    toast.success(message);
+  };
+
+  const handleImportMonster = (monster: Monster, count = 1) => {
+    const imported = monsterCopiesToCombatants(monster, count);
+    addToScene(
+      imported,
+      imported.length === 1
+        ? `${monster.name} añadido a la escena.`
+        : `${imported.length} copias de ${monster.name} añadidas a la escena.`
+    );
   };
 
   const handleImportNpc = (npc: NPC) => {
     const imported = npcToCombatant(npc);
-    const activeId = combatants[currentTurnIndex]?.id;
-    const { combatants: updated, turnIndex } = sortCombatantsPreservingTurn(
-      [...combatants, imported],
-      activeId,
-    );
+    addToScene([imported], `${imported.name} añadido a la escena.`);
+  };
 
-    onUpdateCombatants(updated);
-    setCurrentTurnIndex(turnIndex);
-    toast.success(`${imported.name} añadido a la escena.`);
+  const handleImportPartyMember = (member: PartyMember) => {
+    const alreadyIn = combatants.some(
+      c => c.is_player && c.name.toLowerCase() === member.name.toLowerCase()
+    );
+    if (alreadyIn) {
+      toast.info(`«${member.name}» ya está en el combate.`);
+      return;
+    }
+    addToScene([partyMemberToCombatant(member)], `«${member.name}» añadido a la escena.`);
+  };
+
+  const handleImportWholeParty = () => {
+    const pending = party.filter(
+      m => !combatants.some(c => c.is_player && c.name.toLowerCase() === m.name.toLowerCase())
+    );
+    if (pending.length === 0) {
+      toast.info(party.length === 0 ? 'El grupo está vacío.' : 'Todo el grupo ya está en el combate.');
+      return;
+    }
+    addToScene(
+      pending.map(partyMemberToCombatant),
+      pending.length === 1
+        ? `«${pending[0].name}» añadido a la escena.`
+        : `${pending.length} PJ añadidos a la escena.`
+    );
+  };
+
+  /** Anuncia un conjuro en el combatiente con el turno activo. */
+  const handleCastSpell = (spell: Spell) => {
+    const active = combatants[currentTurnIndex];
+    if (!active) {
+      toast.error('No hay combatientes en Iniciativa. Añade uno antes de lanzar un conjuro.');
+      return;
+    }
+    onUpdateCombatants(combatants.map(c => (
+      c.id === active.id
+        ? {
+            ...c,
+            casting: {
+              name: spell.name,
+              level: spell.level,
+              description: spell.description,
+              at: Date.now(),
+            },
+          }
+        : c
+    )));
+    toast.success(`«${spell.name}» lanzado por ${active.name}.`);
+  };
+
+  const handleClearCasting = (id: string) => {
+    onUpdateCombatants(combatants.map(c => (
+      c.id === id ? { ...c, casting: undefined } : c
+    )));
+  };
+
+  const handleSaveTemplate = () => {
+    if (combatants.length === 0) {
+      toast.error('No hay combatientes que guardar.');
+      return;
+    }
+    const template = createEncounterTemplate(templateName, combatants);
+    setTemplates(addEncounterTemplate(templates, template));
+    setTemplateName('');
+    toast.success(`Plantilla «${template.name}» guardada (${template.combatants.length} combatientes).`);
+  };
+
+  const handleLoadTemplate = (template: EncounterTemplate) => {
+    const loaded = instantiateEncounterTemplate(template);
+    addToScene(loaded, `Plantilla «${template.name}» cargada (${loaded.length} combatientes).`);
+    setIsTemplatesModalOpen(false);
+  };
+
+  const handleDeleteTemplate = (template: EncounterTemplate) => {
+    if (!window.confirm(`¿Borrar la plantilla «${template.name}»?`)) return;
+    setTemplates(templates.filter(t => t.id !== template.id));
+    toast.info(`Plantilla «${template.name}» borrada.`);
   };
 
   const handleHpChange = (id: string, delta: number) => {
@@ -629,10 +736,21 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
           <button
             onClick={() => setIsImportModalOpen(true)}
             className="btn flex items-center gap-1.5 bg-dungeon-800 hover:bg-dungeon-700 text-amber-400 px-3 py-2 text-sm border border-dungeon-700"
+            title="Añadir monstruos, PNJ, PJ, conjuros o Homebrew"
           >
             <Sparkles className="w-4 h-4" />
-            <span className="hidden sm:inline">Importar Monstruo / NPC</span>
-            <span className="sm:hidden">Importar</span>
+            <span className="hidden sm:inline">Añadir a Iniciativa</span>
+            <span className="sm:hidden">Añadir</span>
+          </button>
+
+          <button
+            onClick={() => setIsTemplatesModalOpen(true)}
+            className="btn flex items-center gap-1.5 bg-dungeon-800 hover:bg-dungeon-700 text-amber-400 px-3 py-2 text-sm border border-dungeon-700"
+            title="Guardar el combate actual como plantilla o cargar una plantilla de encuentro"
+          >
+            <Bookmark className="w-4 h-4" />
+            <span className="hidden sm:inline">Plantillas</span>
+            <span className="sm:hidden">Plantillas</span>
           </button>
 
           <button
@@ -893,11 +1011,30 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                         </div>
 
                         {/* Armor Class */}
-                        <div className="flex items-center gap-3 text-xs text-slate-400 mt-1">
+                        <div className="flex items-center gap-3 text-xs text-slate-400 mt-1 flex-wrap">
                           <span className="flex items-center gap-1 font-medium bg-dungeon-950 px-2 py-0.5 rounded border border-dungeon-800 text-slate-300">
                             <Shield className="w-3.5 h-3.5 text-amber-400" />
                             AC: {c.ac}
                           </span>
+                          {isActive && c.casting && (
+                            <span
+                              className="inline-flex items-center gap-1.5 text-micro font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/40 px-2 py-0.5 rounded"
+                              title={c.casting.description}
+                            >
+                              <BookOpen className="w-3 h-3" />
+                              {c.casting.name}
+                              {c.casting.level === 0 ? ' (truco)' : ` (nivel ${c.casting.level})`}
+                              <button
+                                type="button"
+                                onClick={() => handleClearCasting(c.id)}
+                                className="btn hover:text-indigo-100 ml-0.5"
+                                aria-label={`Quitar conjuro anunciado a ${c.name}`}
+                                title="Quitar anuncio"
+                              >
+                                ✕
+                              </button>
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1135,9 +1272,12 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
       )}
 
       {/* MODAL 1: Create Custom Combatant */}
-      {isAddModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-panel card p-6 max-w-md w-full shadow-2xl space-y-4">
+      <Modal
+        open={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        ariaLabel="Agregar Nuevo Combatiente"
+        panelClassName="card p-6 max-w-md w-full shadow-2xl space-y-4"
+      >
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               Agregar Nuevo Combatiente
             </h3>
@@ -1230,163 +1370,49 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
 
-      {/* MODAL 2: Import from Monster / NPC Database */}
-      {isImportModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-panel card p-6 max-w-xl w-full shadow-2xl space-y-4 flex flex-col">
-                        <div className="flex items-center justify-between border-b border-dungeon-800 pb-3">
-              <h3 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-amber-400" />
-                Importar al Combate desde la Base de Datos
-              </h3>
-              <button
-                onClick={() => {
-                  setIsImportModalOpen(false);
-                  setImportSearchTerm('');
-                }}
-                className="btn text-slate-500 hover:text-slate-300 text-sm" aria-label="Cerrar importación"
-              >
-                ✕
-              </button>
-            </div>
+      {/* MODAL 2: Añadir a Iniciativa desde Bestiario, PNJ, Grupo, Grimorio o Homebrew */}
+      <InitiativeImportModal
+        open={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        monsters={monsters}
+        npcs={npcs}
+        party={party}
+        spells={spells}
+        homebrew={homebrew}
+        partyInCombat={combatants.filter(c => c.is_player).map(c => c.name.toLowerCase())}
+        activeCombatantName={combatants[currentTurnIndex]?.name ?? null}
+        onAddMonsters={handleImportMonster}
+        onAddNpc={handleImportNpc}
+        onAddPartyMember={handleImportPartyMember}
+        onAddWholeParty={handleImportWholeParty}
+        onCastSpell={handleCastSpell}
+      />
 
-            {/* Buscador de monstruos y NPCs */}
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={importSearchTerm}
-                onChange={e => setImportSearchTerm(e.target.value)}
-                placeholder="Buscar por nombre, tipo, raza o CR..."
-                className="input pl-9 pr-8 py-2 text-xs placeholder-slate-500 outline-none transition"
-                autoFocus
-              />
-              {importSearchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setImportSearchTerm('')}
-                  className="btn absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300" aria-label="Borrar búsqueda"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-
-            {(() => {
-              const term = importSearchTerm.trim().toLowerCase();
-              const isCustomMon = (m: Monster) => Boolean(m.isCustom || m.id.startsWith('mon-') || m.id.startsWith('custom-'));
-              const filteredMonsters = monsters
-                .filter(m => !term || m.name.toLowerCase().includes(term) || m.type.toLowerCase().includes(term) || m.cr.toLowerCase().includes(term))
-                .sort((a, b) => {
-                  const aC = isCustomMon(a);
-                  const bC = isCustomMon(b);
-                  if (aC && !bC) return -1;
-                  if (!aC && bC) return 1;
-                  return a.name.localeCompare(b.name);
-                });
-              const filteredNpcs = npcs.filter(n => !term || n.name.toLowerCase().includes(term) || n.race.toLowerCase().includes(term) || n.disposition.toLowerCase().includes(term));
-
-              return (
-            <div className="overflow-y-auto space-y-4 pr-1 flex-1">
-              <div>
-                <h4 className="text-xs uppercase font-bold text-slate-400 mb-2 tracking-wider">
-                  Monstruos Disponibles ({filteredMonsters.length})
-                </h4>
-                <div className="space-y-2">
-                  {filteredMonsters.length === 0 ? (
-                    <p className="text-xs text-slate-500 py-3 italic text-center">No se encontraron monstruos con esa búsqueda.</p>
-                  ) : (
-                    filteredMonsters.map(m => (
-                    <div
-                      key={m.id}
-                      className="bg-dungeon-950 border border-dungeon-800 hover:border-amber-500/50 rounded-lg p-3 flex items-center justify-between gap-2 transition"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-200 text-sm truncate block">{m.name}</span>
-                          {isCustomMon(m) && (
-                            <span className="text-micro bg-amber-500/20 text-amber-400 border border-amber-500/40 px-1.5 py-0.5 rounded font-semibold">
-                              Creado
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs text-slate-400 flex items-center gap-3 mt-0.5">
-                          <span>CR: {m.cr}</span>
-                          <span>AC: {m.ac}</span>
-                          <span>HP: {m.hp_max}</span>
-                          <span className="text-amber-400">
-                            DEST {m.stats.dex} ({formatMod(m.stats.dex)})
-                          </span>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => handleImportMonster(m)}
-                        className="btn bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 px-3 py-1.5 shrink-0"
-                      >
-                        + Añadir al Combate
-                      </button>
-                    </div>
-                  )))}
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <h4 className="text-xs uppercase font-bold text-slate-400 mb-2 tracking-wider">
-                  NPCs Registrados ({filteredNpcs.length})
-                </h4>
-                <div className="space-y-2">
-                  {filteredNpcs.length === 0 ? (
-                    <p className="text-xs text-slate-500 py-3 italic text-center">No se encontraron NPCs con esa búsqueda.</p>
-                  ) : (
-                    filteredNpcs.map(n => (
-                    <div
-                      key={n.id}
-                      className="bg-dungeon-950 border border-dungeon-800 hover:border-amber-500/50 rounded-lg p-3 flex items-center justify-between gap-2 transition"
-                    >
-                      <div className="min-w-0">
-                        <span className="font-bold text-slate-200 text-sm truncate block">{n.name}</span>
-                        <div className="text-xs text-slate-400 mt-0.5">
-                          {n.race} • {n.disposition}
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => handleImportNpc(n)}
-                        className="btn bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 px-3 py-1.5 shrink-0"
-                      >
-                        + Añadir al Combate
-                      </button>
-                    </div>
-                  )))}
-                </div>
-              </div>
-            </div>
-              );
-            })()}
-
-            <div className="flex justify-end pt-3 border-t border-dungeon-800">
-              <button
-                onClick={() => setIsImportModalOpen(false)}
-                className="btn bg-dungeon-800 text-slate-300 px-4 py-2 text-sm hover:bg-dungeon-700"
-              >
-                Cerrar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* MODAL 3: Plantillas de encuentro */}
+      <EncounterTemplatesModal
+        open={isTemplatesModalOpen}
+        onClose={() => setIsTemplatesModalOpen(false)}
+        templates={templates}
+        currentCount={combatants.length}
+        templateName={templateName}
+        onTemplateNameChange={setTemplateName}
+        onSave={handleSaveTemplate}
+        onLoad={handleLoadTemplate}
+        onDelete={handleDeleteTemplate}
+      />
 
       {/* Modal de Daño / Curación / PV Temporales */}
-      {hpModalCombatant && (
-        <div className="modal-overlay bg-black/75">
-          <motion.div
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="modal-panel bg-dungeon-900 border border-amber-500/30 rounded-xl max-w-sm w-full p-5 space-y-4 shadow-2xl"
-          >
+      <Modal
+        open={Boolean(hpModalCombatant)}
+        onClose={() => setHpModalCombatant(null)}
+        ariaLabel={hpModalCombatant ? `Ajustar PV de ${hpModalCombatant.name}` : 'Ajustar puntos de golpe'}
+        overlayClassName="bg-black/75"
+        panelClassName="bg-dungeon-900 border border-amber-500/30 rounded-xl max-w-sm w-full p-5 space-y-4 shadow-2xl"
+      >
+        {hpModalCombatant && (
+          <>
             <div className="flex items-center justify-between border-b border-dungeon-800 pb-3">
               <div>
                 <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
@@ -1403,7 +1429,7 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
               <button
                 type="button"
                 onClick={() => setHpModalCombatant(null)}
-                className="btn text-slate-400 hover:text-slate-200 text-lg p-1" aria-label="Cerrar"
+                className="btn text-slate-400 hover:text-slate-200 text-lg p-1 min-w-[40px] min-h-[40px]" aria-label="Cerrar"
               >
                 ✕
               </button>
@@ -1510,9 +1536,9 @@ export const InitiativeTracker: React.FC<InitiativeTrackerProps> = ({
                 </button>
               </div>
             </form>
-          </motion.div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 };

@@ -9,6 +9,7 @@ import { buildAssigneeOptions } from './assigneeOptions';
 import { OfficialItemPicker } from './OfficialItemPicker';
 import { useToast } from '@/components/Toast';
 import { EmptyState } from '@/components/EmptyState';
+import { Modal } from '@/components/Modal';
 import { 
   Backpack, Plus, Search, Coins, Scale, Trash2, 
   Tag, User, Edit2, Shield, Sparkles, Check, ChevronRight
@@ -510,9 +511,12 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
       )}
 
       {/* Modal Add / Edit */}
-      {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-panel card p-6 max-w-md w-full shadow-2xl space-y-4">
+      <Modal
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        ariaLabel={editingItem ? 'Editar Objeto del Inventario' : 'Registrar Nuevo Objeto'}
+        panelClassName="card p-6 max-w-md w-full shadow-2xl space-y-4"
+      >
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               {editingItem ? 'Editar Objeto del Inventario' : 'Registrar Nuevo Objeto'}
             </h3>
@@ -694,9 +698,7 @@ export const InventoryTracker: React.FC<InventoryTrackerProps> = ({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

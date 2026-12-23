@@ -6,6 +6,7 @@ import {
   Swords, Backpack, BookOpen, Check,
 } from 'lucide-react';
 import type { HomebrewEntry, HomebrewKind, InventoryItem, Monster, Spell } from '@/types';
+import { Modal } from '@/components/Modal';
 import {
   HOMEBREW_KINDS,
   HOMEBREW_TEMPLATES,
@@ -27,6 +28,8 @@ interface HomebrewManagerProps {
   onImportMonster: (monster: Monster) => void;
   onImportItem: (item: InventoryItem) => void;
   onImportSpell: (spell: Spell) => void;
+  /** Envía un monstruo casero directamente a Iniciativa. */
+  onSendMonsterToCombat?: (monster: Monster) => void;
 }
 
 interface Draft {
@@ -67,6 +70,7 @@ export const HomebrewManager: React.FC<HomebrewManagerProps> = ({
   onImportMonster,
   onImportItem,
   onImportSpell,
+  onSendMonsterToCombat,
 }) => {
   const toast = useToast();
   const [kind, setKind] = useState<HomebrewKind>('monster');
@@ -336,6 +340,17 @@ export const HomebrewManager: React.FC<HomebrewManagerProps> = ({
                       {TARGET_LABEL[entryTarget]}
                     </button>
                   )}
+                  {entry.kind === 'monster' && onSendMonsterToCombat && (
+                    <button
+                      type="button"
+                      onClick={() => onSendMonsterToCombat(homebrewToMonster(entry))}
+                      className="btn bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 text-xs px-2.5 py-1.5"
+                      title="Añadir directamente a Iniciativa"
+                    >
+                      <Swords className="w-3.5 h-3.5" />
+                      A Iniciativa
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => openEdit(entry)}
@@ -362,14 +377,25 @@ export const HomebrewManager: React.FC<HomebrewManagerProps> = ({
       )}
 
       {/* Formulario generado desde la plantilla */}
-      {draft && (
-        <div className="modal-overlay z-[70]">
-          <div className="modal-panel bg-dungeon-900 border border-dungeon-700 rounded-xl max-w-2xl">
+      <Modal
+        open={Boolean(draft)}
+        onClose={closeModal}
+        ariaLabel={draft?.id ? 'Editar entrada de Homebrew' : 'Nueva entrada de Homebrew'}
+        overlayClassName="z-[70]"
+        panelClassName="bg-dungeon-900 border border-dungeon-700 rounded-xl max-w-2xl"
+      >
+        {draft && (
+          <>
             <div className="flex items-center justify-between px-4 py-3 border-b border-dungeon-800">
               <h3 className="font-serif font-bold text-amber-400">
                 {draft.id ? 'Editar' : 'Nueva'} entrada de Homebrew
               </h3>
-              <button type="button" onClick={closeModal} className="btn p-1.5 text-slate-400" aria-label="Cerrar">
+              <button
+                type="button"
+                onClick={closeModal}
+                className="btn p-2 text-slate-400 min-w-[40px] min-h-[40px]"
+                aria-label="Cerrar"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -433,9 +459,9 @@ export const HomebrewManager: React.FC<HomebrewManagerProps> = ({
                 <button type="submit" className="btn btn-primary text-sm">Guardar</button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 };

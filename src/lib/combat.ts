@@ -7,7 +7,7 @@
  * combate" haga exactamente lo mismo venga del bestiario o del modal de
  * importación.
  */
-import { Combatant, Monster, NPC } from '@/types';
+import { Combatant, Monster, NPC, PartyMember } from '@/types';
 import { rollD20 } from '@/lib/dice';
 
 /** Modificador de habilidad de D&D 5e a partir de la puntuación. */
@@ -44,6 +44,34 @@ export function monsterToCombatant(monster: Monster): Combatant {
     conditions: [],
     condition_rounds: {},
     dex_mod: dex,
+  };
+}
+
+/**
+ * Varias copias del mismo monstruo en un encounter. Cada copia tira
+ * iniciativa por separado y, si hay más de una, se numera ("Goblin 1", ...).
+ */
+export function monsterCopiesToCombatants(monster: Monster, count: number): Combatant[] {
+  const total = Math.min(20, Math.max(1, Math.floor(Number(count)) || 1));
+  if (total === 1) return [monsterToCombatant(monster)];
+  return Array.from({ length: total }, (_, index) => {
+    const copy = monsterToCombatant(monster);
+    return { ...copy, name: `${monster.name} ${index + 1}` };
+  });
+}
+
+/** PJ del grupo -> combatiente con la iniciativa que registró el jugador. */
+export function partyMemberToCombatant(member: PartyMember): Combatant {
+  return {
+    id: newLocalId('combatant'),
+    name: member.name,
+    initiative: Number.isFinite(member.initiative) ? member.initiative : 10,
+    hp_current: member.maxHp,
+    hp_max: member.maxHp,
+    ac: member.ac,
+    is_player: true,
+    conditions: [],
+    condition_rounds: {},
   };
 }
 

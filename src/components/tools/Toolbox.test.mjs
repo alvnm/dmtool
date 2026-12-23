@@ -27,7 +27,7 @@ test('FAB uses the amber gradient stops', () => {
 });
 
 test('die shortcut buttons use dungeon gradient stops', () => {
-  const classes = classFor('{/* Botones rápidos de dados */}', '{/* Ventaja / Desventaja:');
+  const classes = classFor('{DIE_BUTTONS.map(sides => (', '{/* Ventaja / Desventaja:');
   expectGradientStops(classes, 'from-dungeon-800', 'to-dungeon-950');
 });
 

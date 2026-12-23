@@ -4,19 +4,23 @@ import React, { useState } from 'react';
 import { Spell } from '@/types';
 import { useToast } from '@/components/Toast';
 import { EmptyState } from '@/components/EmptyState';
+import { Modal } from '@/components/Modal';
 import { 
   BookOpen, Plus, Search, Sparkles, Wand2, 
-  Trash2, Clock, Target, Layers, Pencil
+  Trash2, Clock, Target, Layers, Pencil, Swords
 } from 'lucide-react';
 
 interface SpellbookProps {
   spells: Spell[];
   onUpdateSpells: (spells: Spell[]) => void;
+  /** Anuncia el conjuro en el turno activo de Iniciativa. */
+  onCastSpell?: (spell: Spell) => void;
 }
 
 export const Spellbook: React.FC<SpellbookProps> = ({
   spells,
   onUpdateSpells,
+  onCastSpell,
 }) => {
   const toast = useToast();
   const [searchTerm, setSearchTerm] = useState('');
@@ -294,6 +298,18 @@ export const Spellbook: React.FC<SpellbookProps> = ({
                 ))}
               </div>
 
+              <div className="flex items-center gap-1">
+              {onCastSpell && (
+                <button
+                  onClick={() => onCastSpell(spell)}
+                  className="btn flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 px-2.5 py-1.5 text-xs"
+                  title="Lanzar en el turno activo de Iniciativa"
+                  aria-label={`Lanzar ${spell.name} en combate`}
+                >
+                  <Swords className="w-3.5 h-3.5" />
+                  Lanzar
+                </button>
+              )}
               <button
                 onClick={() => openEdit(spell)}
                 className="btn btn-icon text-slate-400 hover:text-amber-400 hover:bg-amber-500/10"
@@ -308,6 +324,7 @@ export const Spellbook: React.FC<SpellbookProps> = ({
               >
                 <Trash2 className="w-4 h-4" />
               </button>
+              </div>
             </div>
           </div>
         ))}
@@ -327,9 +344,15 @@ export const Spellbook: React.FC<SpellbookProps> = ({
       )}
 
       {/* Modal Add Spell */}
-      {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-panel card p-6 max-w-lg w-full shadow-2xl space-y-4">
+      <Modal
+        open={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetForm();
+        }}
+        ariaLabel={editingId ? 'Editar Conjuro' : 'Registrar Nuevo Conjuro'}
+        panelClassName="card p-6 max-w-lg w-full shadow-2xl space-y-4"
+      >
             <h3 className="text-lg font-bold text-slate-100 border-b border-dungeon-800 pb-2">
               {editingId ? 'Editar Conjuro' : 'Registrar Nuevo Conjuro'}
             </h3>
@@ -460,9 +483,7 @@ export const Spellbook: React.FC<SpellbookProps> = ({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };
