@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { mergeById, unionById } from './compendium.ts';
+import { mergeById } from './compendium.ts';
 
 test('mergeById prioritizes base entries and deduplicates normalized names', () => {
   const custom = [{ id: 'mon-1', name: 'Dragón Rojo' }];
@@ -14,19 +14,6 @@ test('mergeById prioritizes base entries and deduplicates normalized names', () 
   assert.deepEqual(merged, [
     { id: 'mon-1', name: 'Dragón Rojo' },
     { id: 'srd-2', name: 'Goblin' },
-  ]);
-});
-
-test('unionById allows duplicate names with different ids', () => {
-  const base = [{ id: 'c1', name: 'Goblin' }];
-  const extra = [
-    { id: 'c1', name: 'Goblin' },
-    { id: 'c2', name: 'Goblin' },
-  ];
-
-  assert.deepEqual(unionById(base, extra), [
-    { id: 'c1', name: 'Goblin' },
-    { id: 'c2', name: 'Goblin' },
   ]);
 });
 

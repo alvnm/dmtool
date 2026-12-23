@@ -60,8 +60,10 @@ const normKey = (name: string) =>
     .replace(/[^a-z0-9]+/g, '');
 
 /**
- * Fusiona filas propias (Supabase) sobre una lista base (compendio) sin
- * duplicar: compara por id y, en segundo lugar, por nombre normalizado.
+ * Une el contenido propio con el compendio SRD para mostrarlo, sin duplicar.
+ * No sirve para sincronizar: descarta filas con el mismo nombre
+ * (para eso está `syncMerge.ts`). Compara
+ * por id y, en segundo lugar, por nombre normalizado.
  * La base manda; lo que aporta la otra lista se añade al final.
  */
 export function mergeById<T extends { id: string; name: string }>(base: T[], extra: T[]): T[] {
@@ -76,13 +78,4 @@ export function mergeById<T extends { id: string; name: string }>(base: T[], ext
     out.push(row);
   }
   return out;
-}
-
-/**
- * Une dos listas sólo por id, sin de-duplicar por nombre.
- */
-export function unionById<T extends { id: string }>(base: T[], extra: T[]): T[] {
-  const ids = new Set(base.map((x) => x.id));
-  const added = extra.filter((x) => !ids.has(x.id));
-  return added.length ? [...base, ...added] : base;
 }

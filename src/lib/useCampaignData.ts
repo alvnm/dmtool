@@ -4,22 +4,32 @@
  * Estado de datos de la campaña + sincronización bidireccional con Supabase / compendio SRD.
  *
  * Reglas que centraliza este hook:
- *  1. **Nunca se reemplaza una lista local completa al cargar**: la nube y el
- *     compendio SRD se *fusionan* encima de lo local (`mergeById` / `unionById`).
- *  2. **Todo dato de campaña se persiste en localStorage** para trabajar sin red.
- *  3. **Sincronización bidireccional real**:
- *     - Con variables de entorno (`.env.local`), lee y escribe vía `/api/campaign`
- *       usando las cookies `httpOnly` del servidor y cifrando notas/secretos.
- *     - Con credenciales pegadas en Ajustes, lee y escribe mediante `getSupabase()`
- *       filtrando por `campaign_id` / `encounter_id` y mapeando con `campaignSync.ts`.
- *     - Si está sin conexión o falla la red, marca cola pendiente y reintenta al
- *       volver la conexión (`online`).
+ *  1. **Todo dato de campaña se persiste en localStorage** para trabajar sin red.
+ *  2. **Cada colección guarda su base**: la última versión vista de la nube. Con
+ *     ella `syncMerge.ts` fusiona a tres bandas y distingue lo nuevo, lo editado
+ *     y lo borrado en cada dispositivo. Nunca se reemplaza una lista local.
+ *  3. **Cada sincronización lee, fusiona y envía solo los cambios locales**:
+ *     - Con variables de entorno (`.env.local`), vía `/api/campaign`, usando las
+ *       cookies `httpOnly` del servidor y cifrando notas/secretos.
+ *     - Con credenciales pegadas en Ajustes, directamente con `getSupabase()`.
+ *  4. Se sincroniza al arrancar, tras cada edición, al volver la conexión y al
+ *     volver a la pestaña. Si falla, se reintenta: los cambios siguen siendo
+ *     diferencias con la base, aunque se recargue la página.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import { getSupabase, isCloudConfigured, isSupabaseConfigured } from '@/lib/supabase/client';
 import {
   usePersistentState,
   readStorage,
+  removeStorage,
   writeStorage,
   STORAGE_ERROR_EVENT,
 } from '@/lib/usePersistentState';
@@ -29,15 +39,26 @@ import {
   loadCachedGrimoire,
   loadGrimoire,
   mergeById,
-  unionById,
 } from '@/lib/compendium';
+import { isCustomMonster, isCustomSpell } from '@/lib/campaignSync';
+import { readCampaign, resolveCampaignContext, writeCampaign } from '@/lib/campaignCloud';
 import {
-  isCustomMonster,
-  isCustomSpell,
-  mapCampaignToRows,
-  mapRowsToCampaign,
-} from '@/lib/campaignSync';
-import { homebrewEntryToRow, rowToHomebrewEntry, sanitizeHomebrewEntries } from '@/lib/homebrew';
+  SYNC_KEYS,
+  applyChanges,
+  baseFor,
+  baseFromCloud,
+  batchChanges,
+  diffCampaign,
+  hasChanges,
+  mergeCollection,
+  type CloudSnapshot,
+  type CollectionBase,
+  type SyncBase,
+  type SyncChanges,
+  type SyncData,
+  type SyncKey,
+} from '@/lib/syncMerge';
+import { sanitizeHomebrewEntries } from '@/lib/homebrew';
 import {
   AuditLogEntry,
   Combatant,
@@ -59,69 +80,38 @@ import {
 
 export type SyncStatus = 'idle' | 'saving' | 'saved' | 'error';
 
-type SyncCollectionKey =
-  | 'monsters'
-  | 'spells'
-  | 'npcs'
-  | 'items'
-  | 'combatants'
-  | 'notes'
-  | 'party'
-  | 'homebrew';
-
-type SyncIdSnapshot = Record<SyncCollectionKey, Set<string>>;
-
 const PENDING_SYNC_KEY = 'pending-sync';
 const ACTIVE_CAMPAIGN_KEY = 'active-campaign-id';
+const baseStorageKey = (key: SyncKey) => `sync-base:${key}`;
 
-function emptySnapshot(): SyncIdSnapshot {
-  return {
-    monsters: new Set(),
-    spells: new Set(),
-    npcs: new Set(),
-    items: new Set(),
-    combatants: new Set(),
-    notes: new Set(),
-    party: new Set(),
-    homebrew: new Set(),
-  };
+const SYNC_DEBOUNCE_MS = 1200;
+const SYNC_RETRY_MS = 30_000;
+
+type SyncState = { base: SyncBase; seq: number };
+
+/** La sesión no permite sincronizar: no es un error que deba reintentarse. */
+class SignedOutError extends Error {}
+
+function readStoredBase(): SyncBase {
+  const base: SyncBase = {};
+  for (const key of SYNC_KEYS) {
+    // Una base sin sus datos (almacenamiento borrado a medias) no es de fiar:
+    // todo parecería eliminado en este dispositivo.
+    if (readStorage<unknown>(STORAGE_KEYS[key], null) === null) continue;
+    const stored = readStorage<CollectionBase | null>(baseStorageKey(key), null);
+    if (stored && Array.isArray(stored.rows) && Array.isArray(stored.unreadable)) base[key] = stored;
+  }
+  return base;
 }
 
-function buildSnapshot(data: {
-  monsters: Monster[];
-  spells: Spell[];
-  npcs: NPC[];
-  items: InventoryItem[];
-  combatants: Combatant[];
-  notes: DMNote[];
-  party: PartyMember[];
-  homebrew: HomebrewEntry[];
-}): SyncIdSnapshot {
-  return {
-    monsters: new Set(data.monsters.filter(isCustomMonster).map(m => m.id)),
-    spells: new Set(data.spells.filter(isCustomSpell).map(s => s.id)),
-    npcs: new Set(data.npcs.map(n => n.id)),
-    items: new Set(data.items.map(i => i.id)),
-    combatants: new Set(data.combatants.map(c => c.id)),
-    notes: new Set(data.notes.map(n => n.id)),
-    party: new Set(data.party.map(p => p.id)),
-    homebrew: new Set(data.homebrew.map(h => h.id)),
-  };
-}
-
-function computeDeletedIds(
-  prev: SyncIdSnapshot,
-  next: SyncIdSnapshot,
-): Partial<Record<SyncCollectionKey, string[]>> {
-  const deleted: Partial<Record<SyncCollectionKey, string[]>> = {};
-  (Object.keys(prev) as SyncCollectionKey[]).forEach(key => {
-    const removed: string[] = [];
-    prev[key].forEach(id => {
-      if (!next[key].has(id)) removed.push(id);
-    });
-    if (removed.length) deleted[key] = removed;
-  });
-  return deleted;
+async function requestCampaign(url: string, init?: RequestInit) {
+  const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...init });
+  if (res.status === 401) throw new SignedOutError();
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || !payload) {
+    throw new Error(payload?.error || 'Error al sincronizar con la nube');
+  }
+  return payload;
 }
 
 export interface CampaignDataApi {
@@ -252,14 +242,32 @@ export function useCampaignData(): CampaignDataApi {
     [setRawCustomSpells, srdSpells.length]
   );
 
-  // Control de sincronización bidireccional y cola offline
-  const cloudReadyRef = useRef(false);
-  const skipNextPushRef = useRef(false);
+  // Sincronización. `sync.base` vive en el estado para cambiar en el mismo
+  // render que los datos: una base más nueva que los datos locales haría pasar
+  // por borradas las filas que aún no se han aplicado.
+  const [sync, setSync] = useState<SyncState>(() => ({ base: readStoredBase(), seq: 0 }));
+  const data = useMemo<SyncData>(
+    () => ({
+      monsters: rawCustomMonsters,
+      spells: rawCustomSpells,
+      npcs,
+      items,
+      combatants,
+      notes,
+      party,
+      homebrew,
+    }),
+    [rawCustomMonsters, rawCustomSpells, npcs, items, combatants, notes, party, homebrew]
+  );
+  const committedRef = useRef({ data, sync });
+  const commitWaitersRef = useRef<{ seq: number; resolve: () => void }[]>([]);
+  const persistedRef = useRef<{ data: SyncData; base: SyncBase } | null>(null);
   const campaignIdRef = useRef<string | null>(readStorage<string | null>(ACTIVE_CAMPAIGN_KEY, null));
-  const encounterIdRef = useRef<string | null>(null);
-  const syncedIdsRef = useRef<SyncIdSnapshot>(emptySnapshot());
-  const pendingSyncRef = useRef<boolean>(readStorage<boolean>(PENDING_SYNC_KEY, false));
-  const pushInFlightRef = useRef(false);
+  // Solo decide conflictos cuando no hay base (primera vez tras actualizar).
+  const pendingRef = useRef<boolean>(readStorage<boolean>(PENDING_SYNC_KEY, false));
+  const syncingRef = useRef(false);
+  const syncAgainRef = useRef(false);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
   const logEvent = useCallback(
     (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => {
@@ -305,380 +313,185 @@ export function useCampaignData(): CampaignDataApi {
     }
   }, []);
 
-  const applyCloudSnapshot = useCallback(
-    (cloud: {
-      monsters: Monster[];
-      spells: Spell[];
-      npcs: NPC[];
-      items: InventoryItem[];
-      combatants: Combatant[];
-      notes: DMNote[];
-      party: PartyMember[];
-      homebrew: HomebrewEntry[];
-    }) => {
-      const hasCloudRows =
-        cloud.monsters.length > 0 ||
-        cloud.spells.length > 0 ||
-        cloud.npcs.length > 0 ||
-        cloud.items.length > 0 ||
-        cloud.combatants.length > 0 ||
-        cloud.notes.length > 0 ||
-        cloud.party.length > 0 ||
-        cloud.homebrew.length > 0;
-      skipNextPushRef.current = hasCloudRows;
-      if (cloud.monsters.length) setMonsters(prev => mergeById(prev, cloud.monsters));
-      if (cloud.spells.length) setSpells(prev => mergeById(prev, cloud.spells));
-      if (cloud.npcs.length) setNpcs(prev => mergeById(prev, cloud.npcs));
-      if (cloud.items.length) setItems(prev => mergeById(prev, cloud.items));
-      if (cloud.combatants.length) setCombatants(prev => unionById(prev, cloud.combatants));
-      if (cloud.notes.length) setNotes(prev => unionById(prev, cloud.notes));
-      if (cloud.party.length) setParty(prev => mergeById(prev, cloud.party));
-      if (cloud.homebrew.length) setHomebrew(prev => mergeById(prev, cloud.homebrew));
-
-      syncedIdsRef.current = buildSnapshot(cloud);
-      cloudReadyRef.current = true;
-    },
-    [setCombatants, setHomebrew, setItems, setMonsters, setNpcs, setNotes, setParty, setSpells]
-  );
-
-  /**
-   * Resuelve campaña y encuentro activo en modo "credenciales pegadas en Ajustes".
-   */
-  const resolveRemoteContext = useCallback(async (userId: string) => {
-    const client = getSupabase();
-    let campaignId = campaignIdRef.current;
-
-    if (campaignId) {
-      const { data } = await client
-        .from('campaigns')
-        .select('id')
-        .eq('id', campaignId)
-        .eq('dm_user_id', userId)
-        .maybeSingle();
-      if (!data?.id) campaignId = null;
-    }
-
-    if (!campaignId) {
-      const { data: existing } = await client
-        .from('campaigns')
-        .select('id')
-        .eq('dm_user_id', userId)
-        .order('created_at', { ascending: true })
-        .limit(1)
-        .maybeSingle();
-
-      if (existing?.id) {
-        campaignId = String(existing.id);
-      } else {
-        const { data: created, error } = await client
-          .from('campaigns')
-          .insert({ name: 'Campaña Principal', system: 'D&D 5e', dm_user_id: userId })
-          .select('id')
-          .single();
-        if (error || !created?.id) throw new Error(error?.message || 'No se pudo crear campaña');
-        campaignId = String(created.id);
+  // Tras cada render: publica el estado confirmado y guarda la base con sus datos.
+  useEffect(() => {
+    committedRef.current = { data, sync };
+    const previous = persistedRef.current;
+    persistedRef.current = { data, base: sync.base };
+    if (previous) {
+      for (const key of SYNC_KEYS) {
+        if (previous.data[key] === data[key] && previous.base[key] === sync.base[key]) continue;
+        const known = sync.base[key];
+        // Datos y base se escriben siempre en pareja: otra pestaña pudo guardar
+        // los suyos, y una base más nueva que los datos los daría por borrados
+        // al recargar. Si no caben, se quita la base: la próxima carga solo añade.
+        const saved =
+          known &&
+          writeStorage(STORAGE_KEYS[key], data[key]) &&
+          writeStorage(baseStorageKey(key), known);
+        if (!saved) removeStorage(baseStorageKey(key));
       }
     }
+    commitWaitersRef.current = commitWaitersRef.current.filter(waiter => {
+      if (sync.seq < waiter.seq) return true;
+      waiter.resolve();
+      return false;
+    });
+  }, [data, sync]);
 
-    campaignIdRef.current = campaignId;
-    writeStorage(ACTIVE_CAMPAIGN_KEY, campaignId);
-
-    let encounterId = encounterIdRef.current;
-    if (!encounterId) {
-      const { data: existingEnc } = await client
-        .from('encounters')
-        .select('id')
-        .eq('campaign_id', campaignId)
-        .order('created_at', { ascending: true })
-        .limit(1)
-        .maybeSingle();
-
-      if (existingEnc?.id) {
-        encounterId = String(existingEnc.id);
-      } else {
-        const { data: createdEnc, error } = await client
-          .from('encounters')
-          .insert({ campaign_id: campaignId, title: 'Combate Principal', status: 'En Curso' })
-          .select('id')
-          .single();
-        if (error || !createdEnc?.id) throw new Error(error?.message || 'No se pudo crear encuentro');
-        encounterId = String(createdEnc.id);
-      }
-      encounterIdRef.current = encounterId;
-    }
-
-    return { campaignId, encounterId };
+  /** Cambia la base y espera a que ese render esté confirmado. */
+  const commitBase = useCallback((update: (base: SyncBase) => SyncBase) => {
+    const seq = committedRef.current.sync.seq + 1;
+    return new Promise<void>(resolve => {
+      commitWaitersRef.current.push({ seq, resolve });
+      setSync(prev => ({ base: update(prev.base), seq }));
+    });
   }, []);
 
-  /**
-   * Descarga inicial desde Supabase (vía `/api/campaign` si hay `.env`,
-   * o vía `getSupabase()` si el DM pegó credenciales en Ajustes).
-   */
-  const loadDataFromSupabase = useCallback(async () => {
-    setSyncStatus('saving');
-    setSyncError(null);
-    cloudReadyRef.current = false;
+  const setPending = useCallback((pending: boolean) => {
+    if (pendingRef.current === pending) return;
+    pendingRef.current = pending;
+    writeStorage(PENDING_SYNC_KEY, pending);
+  }, []);
 
-    try {
-      if (isSupabaseConfigured()) {
-        const requested = campaignIdRef.current
-          ? `?campaignId=${encodeURIComponent(campaignIdRef.current)}`
-          : '';
-        const res = await fetch(`/api/campaign${requested}`, {
-          method: 'GET',
-          credentials: 'same-origin',
-        });
+  const directSession = useCallback(async () => {
+    const client = getSupabase();
+    const { data: auth } = await client.auth.getUser();
+    if (!auth.user) throw new SignedOutError();
+    return { client, user: auth.user };
+  }, []);
 
-        if (res.status === 401) {
-          setUserEmail(null);
-          setSyncStatus('idle');
-          return;
-        }
-
-        const payload = await res.json();
-        if (!res.ok) {
-          setSyncStatus('error');
-          setSyncError(payload?.error || 'Error al cargar la campaña');
-          return;
-        }
-
-        if (payload.user?.email !== undefined) {
-          setUserEmail(payload.user.email);
-        }
-        if (payload.campaignId) {
-          campaignIdRef.current = payload.campaignId;
-          writeStorage(ACTIVE_CAMPAIGN_KEY, payload.campaignId);
-        }
-        if (payload.encounterId) {
-          encounterIdRef.current = payload.encounterId;
-        }
-
-        applyCloudSnapshot(payload.data);
-        setSyncStatus('saved');
-        return;
-      }
-
-      // Modo credenciales pegadas en Ajustes
-      const client = getSupabase();
-      const { data: authData } = await client.auth.getUser();
-      if (!authData.user) {
-        setUserEmail(null);
-        setSyncStatus('idle');
-        return;
-      }
-      setUserEmail(authData.user.email ?? null);
-
-      const { campaignId, encounterId } = await resolveRemoteContext(authData.user.id);
-
-      const [monRes, spellRes, npcRes, itemRes, combRes, noteRes, partyRes, homeRes] =
-        await Promise.all([
-          client.from('monsters').select('*').eq('campaign_id', campaignId),
-          client.from('spells').select('*').eq('campaign_id', campaignId),
-          client.from('npcs').select('*').eq('campaign_id', campaignId),
-          client.from('items').select('*').eq('campaign_id', campaignId),
-          client.from('initiative_combatants').select('*').eq('encounter_id', encounterId),
-          client.from('dm_notes').select('*').eq('campaign_id', campaignId),
-          client.from('party_members').select('*').eq('campaign_id', campaignId),
-          client.from('homebrew_entries').select('*').eq('campaign_id', campaignId),
-        ]);
-
-      const failed = [monRes, spellRes, npcRes, itemRes, combRes, noteRes].find(r => r.error);
-      if (failed) {
-        if (failed.error?.code === '42501') {
-          setSyncStatus('idle');
-        } else {
-          setSyncStatus('error');
-          setSyncError(failed.error!.message);
-        }
-        return;
-      }
-
-      const mapped = mapRowsToCampaign({
-        monsters: (monRes.data ?? []) as Record<string, unknown>[],
-        spells: (spellRes.data ?? []) as Record<string, unknown>[],
-        npcs: (npcRes.data ?? []) as Record<string, unknown>[],
-        items: (itemRes.data ?? []) as Record<string, unknown>[],
-        combatants: (combRes.data ?? []) as Record<string, unknown>[],
-        notes: (noteRes.data ?? []) as Record<string, unknown>[],
-        party: (partyRes.data ?? []) as Record<string, unknown>[],
-      });
-
-      const homebrewRows: HomebrewEntry[] =
-        !homeRes.error && homeRes.data?.length
-          ? homeRes.data.map(rowToHomebrewEntry).filter((e): e is HomebrewEntry => e !== null)
-          : [];
-
-      applyCloudSnapshot({ ...mapped, homebrew: homebrewRows });
-      setSyncStatus('saved');
-    } catch (err) {
-      setSyncStatus('error');
-      setSyncError(err instanceof Error ? err.message : 'Error de red');
+  const pullCloud = useCallback(async (): Promise<CloudSnapshot> => {
+    const requested = campaignIdRef.current;
+    let snapshot: CloudSnapshot;
+    if (isSupabaseConfigured()) {
+      const query = requested ? `?campaignId=${encodeURIComponent(requested)}` : '';
+      const payload = await requestCampaign(`/api/campaign${query}`);
+      setUserEmail(payload.user?.email ?? null);
+      snapshot = payload as CloudSnapshot;
+    } else {
+      const { client, user } = await directSession();
+      setUserEmail(user.email ?? null);
+      snapshot = await readCampaign(client, await resolveCampaignContext(client, user.id, requested));
     }
-  }, [applyCloudSnapshot, resolveRemoteContext]);
-
-  /**
-   * Envía los cambios locales actuales a Supabase (upsert + borrado de eliminados).
-   */
-  const pushToCloud = useCallback(async () => {
-    if (!cloudReadyRef.current || pushInFlightRef.current) return;
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      pendingSyncRef.current = true;
-      writeStorage(PENDING_SYNC_KEY, true);
-      return;
+    if (campaignIdRef.current !== snapshot.campaignId) {
+      campaignIdRef.current = snapshot.campaignId;
+      writeStorage(ACTIVE_CAMPAIGN_KEY, snapshot.campaignId);
     }
+    return snapshot;
+  }, [directSession]);
 
-    pushInFlightRef.current = true;
-    setSyncStatus('saving');
-    setSyncError(null);
-
-    const currentData = {
-      monsters,
-      spells,
-      npcs,
-      items,
-      combatants,
-      notes,
-      party,
-      homebrew,
-    };
-    const nextSnapshot = buildSnapshot(currentData);
-    const deleted = computeDeletedIds(syncedIdsRef.current, nextSnapshot);
-
-    try {
+  const pushCloud = useCallback(
+    async (cloud: CloudSnapshot, changes: SyncChanges) => {
       if (isSupabaseConfigured()) {
-        const res = await fetch('/api/campaign', {
+        await requestCampaign('/api/campaign', {
           method: 'PUT',
-          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            campaignId: campaignIdRef.current,
-            ...currentData,
-            deleted,
+            campaignId: cloud.campaignId,
+            encounterId: cloud.encounterId,
+            ...changes,
           }),
         });
-
-        if (res.status === 401) {
-          setSyncStatus('idle');
-          return;
-        }
-        const payload = await res.json();
-        if (!res.ok) {
-          throw new Error(payload?.error || 'Error al sincronizar con la nube');
-        }
-        if (payload.campaignId) {
-          campaignIdRef.current = payload.campaignId;
-          writeStorage(ACTIVE_CAMPAIGN_KEY, payload.campaignId);
-        }
-        if (payload.encounterId) encounterIdRef.current = payload.encounterId;
-      } else {
-        const client = getSupabase();
-        const { data: authData } = await client.auth.getUser();
-        if (!authData.user) {
-          setSyncStatus('idle');
-          return;
-        }
-        const { campaignId, encounterId } = await resolveRemoteContext(authData.user.id);
-        const rows = mapCampaignToRows(campaignId, encounterId, currentData, authData.user.id);
-        const homebrewRows = sanitizeHomebrewEntries(homebrew).map(entry =>
-          homebrewEntryToRow(entry, campaignId)
-        );
-
-        const upserts = [
-          rows.monsters.length
-            ? client.from('monsters').upsert(rows.monsters, { onConflict: 'campaign_id,client_id' })
-            : null,
-          rows.spells.length
-            ? client.from('spells').upsert(rows.spells, { onConflict: 'campaign_id,client_id' })
-            : null,
-          rows.npcs.length
-            ? client.from('npcs').upsert(rows.npcs, { onConflict: 'campaign_id,client_id' })
-            : null,
-          rows.items.length
-            ? client.from('items').upsert(rows.items, { onConflict: 'campaign_id,client_id' })
-            : null,
-          rows.combatants.length
-            ? client
-                .from('initiative_combatants')
-                .upsert(rows.combatants, { onConflict: 'encounter_id,client_id' })
-            : null,
-          rows.notes.length
-            ? client.from('dm_notes').upsert(rows.notes, { onConflict: 'campaign_id,client_id' })
-            : null,
-          rows.party.length
-            ? client.from('party_members').upsert(rows.party, { onConflict: 'campaign_id,client_id' })
-            : null,
-        ].filter(Boolean);
-
-        const results = await Promise.all(upserts);
-        const failed = results.find(r => r && r.error);
-        if (failed?.error) throw new Error(failed.error.message);
-
-        if (homebrewRows.length) {
-          await client
-            .from('homebrew_entries')
-            .upsert(homebrewRows, { onConflict: 'campaign_id,client_id' });
-        }
-
-        const deletes = [
-          deleted.monsters?.length
-            ? client.from('monsters').delete().eq('campaign_id', campaignId).in('client_id', deleted.monsters)
-            : null,
-          deleted.spells?.length
-            ? client.from('spells').delete().eq('campaign_id', campaignId).in('client_id', deleted.spells)
-            : null,
-          deleted.npcs?.length
-            ? client.from('npcs').delete().eq('campaign_id', campaignId).in('client_id', deleted.npcs)
-            : null,
-          deleted.items?.length
-            ? client.from('items').delete().eq('campaign_id', campaignId).in('client_id', deleted.items)
-            : null,
-          deleted.combatants?.length
-            ? client
-                .from('initiative_combatants')
-                .delete()
-                .eq('encounter_id', encounterId)
-                .in('client_id', deleted.combatants)
-            : null,
-          deleted.notes?.length
-            ? client.from('dm_notes').delete().eq('campaign_id', campaignId).in('client_id', deleted.notes)
-            : null,
-          deleted.party?.length
-            ? client.from('party_members').delete().eq('campaign_id', campaignId).in('client_id', deleted.party)
-            : null,
-          deleted.homebrew?.length
-            ? client
-                .from('homebrew_entries')
-                .delete()
-                .eq('campaign_id', campaignId)
-                .in('client_id', deleted.homebrew)
-            : null,
-        ].filter(Boolean);
-
-        if (deletes.length) await Promise.all(deletes);
+        return;
       }
+      const { client, user } = await directSession();
+      await writeCampaign(client, cloud, changes, user.id);
+    },
+    [directSession]
+  );
 
-      syncedIdsRef.current = nextSnapshot;
-      pendingSyncRef.current = false;
-      writeStorage(PENDING_SYNC_KEY, false);
-      setSyncStatus('saved');
-    } catch (err) {
-      pendingSyncRef.current = true;
-      writeStorage(PENDING_SYNC_KEY, true);
-      setSyncStatus('error');
-      setSyncError(err instanceof Error ? err.message : 'Error de sincronización');
-    } finally {
-      pushInFlightRef.current = false;
+  /** Fusiona la nube con los datos locales más recientes. */
+  const applyCloud = useCallback(
+    (cloud: CloudSnapshot) => {
+      const { base } = committedRef.current.sync;
+      const preferLocal = pendingRef.current;
+      const setters: Record<SyncKey, unknown> = {
+        monsters: setRawCustomMonsters,
+        spells: setRawCustomSpells,
+        npcs: setNpcs,
+        items: setItems,
+        combatants: setCombatants,
+        notes: setNotes,
+        party: setParty,
+        homebrew: setHomebrew,
+      };
+      for (const key of SYNC_KEYS) {
+        const rows = cloud.data[key];
+        if (!rows) continue;
+        // Con función, para no perder ediciones hechas durante la descarga.
+        (setters[key] as Dispatch<SetStateAction<{ id: string }[]>>)(prev =>
+          mergeCollection(key, baseFor(base, key, cloud), prev, rows, {
+            unreadable: cloud.unreadable[key],
+            preferLocal,
+          })
+        );
+      }
+      return commitBase(prev => baseFromCloud(prev, cloud));
+    },
+    [
+      commitBase, setCombatants, setHomebrew, setItems, setNotes, setNpcs, setParty,
+      setRawCustomMonsters, setRawCustomSpells,
+    ]
+  );
+
+  /** Lee la nube, fusiona y envía lo que falte. Nunca hay dos a la vez. */
+  const syncNow = useCallback(async () => {
+    if (!isCloudConfigured()) return;
+    if (syncingRef.current) {
+      syncAgainRef.current = true;
+      return;
     }
-  }, [combatants, homebrew, items, monsters, notes, npcs, party, resolveRemoteContext, spells]);
+    clearTimeout(retryTimerRef.current);
+    if (!navigator.onLine) return; // El evento `online` lo retoma.
+
+    syncingRef.current = true;
+    setSyncStatus('saving');
+    setSyncError(null);
+    try {
+      let unreadable = 0;
+      do {
+        syncAgainRef.current = false;
+        const cloud = await pullCloud();
+        await applyCloud(cloud);
+        unreadable = Object.values(cloud.unreadable).reduce((sum, ids) => sum + ids.length, 0);
+
+        const current = committedRef.current;
+        for (const batch of batchChanges(diffCampaign(current.sync.base, current.data))) {
+          await pushCloud(cloud, batch);
+          await commitBase(prev => applyChanges(prev, batch));
+        }
+      } while (syncAgainRef.current);
+
+      if (unreadable > 0) {
+        setSyncStatus('error');
+        setSyncError(
+          `${unreadable} elemento(s) de la nube no se pueden leer y no se han modificado. Revisa FIELD_ENCRYPTION_KEY en el servidor.`
+        );
+      } else {
+        setSyncStatus('saved');
+      }
+    } catch (err) {
+      if (err instanceof SignedOutError) {
+        setUserEmail(null);
+        setSyncStatus('idle');
+      } else {
+        setSyncStatus('error');
+        setSyncError(err instanceof Error ? err.message : 'Error de sincronización');
+        retryTimerRef.current = setTimeout(() => void syncNowRef.current(), SYNC_RETRY_MS);
+      }
+    } finally {
+      syncingRef.current = false;
+    }
+  }, [applyCloud, commitBase, pullCloud, pushCloud]);
+  const syncNowRef = useRef(syncNow);
+  syncNowRef.current = syncNow;
 
   // Sesión + carga inicial (compendio primero; después, si hay nube, la BD).
   useEffect(() => {
     const configured = isCloudConfigured();
     setSupabaseActive(configured);
-    if (!configured) {
-      cloudReadyRef.current = false;
-      setSyncStatus('idle');
-    }
+    if (!configured) setSyncStatus('idle');
     setInitialLoading(true);
 
     let cancelled = false;
@@ -686,70 +499,58 @@ export function useCampaignData(): CampaignDataApi {
 
     if (configured && !isSupabaseConfigured()) {
       const client = getSupabase();
-      client.auth.getUser().then(({ data }) => {
-        if (!cancelled) setUserEmail(data.user?.email ?? null);
+      client.auth.getUser().then(({ data: auth }) => {
+        if (!cancelled) setUserEmail(auth.user?.email ?? null);
       });
       sub = client.auth.onAuthStateChange((_event, session) => {
         if (!cancelled) setUserEmail(session?.user?.email ?? null);
       }).data;
-    } else if (!configured && !cancelled) {
+    } else if (!configured) {
       setUserEmail(null);
     }
 
-    loadCompendium()
-      .catch(err => {
-        console.warn('Compendium load failed, fallback to sample data:', err);
-      })
-      .then(() => {
-        if (cancelled) return;
-        if (!configured) {
-          setInitialLoading(false);
-          return;
-        }
-        return loadDataFromSupabase()
-          .then(() => {
-            if (!cancelled && pendingSyncRef.current && cloudReadyRef.current) {
-              return pushToCloud();
-            }
-          })
-          .catch(err => {
-            console.warn('Supabase fetch failed, fallback to local state:', err);
-          })
-          .finally(() => {
-            if (!cancelled) setInitialLoading(false);
-          });
+    void loadCompendium()
+      .then(() => (cancelled || !configured ? undefined : syncNowRef.current()))
+      .finally(() => {
+        if (!cancelled) setInitialLoading(false);
       });
 
     return () => {
       cancelled = true;
+      clearTimeout(retryTimerRef.current);
       sub?.subscription.unsubscribe();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadCompendium, loadDataFromSupabase, configVersion]);
+  }, [loadCompendium, configVersion]);
 
-  // Empujar cambios a la nube con debounce tras la carga inicial.
+  // Enviar los cambios con debounce. Compara con la base en vez de contar
+  // ediciones, así que ningún cambio hecho durante un guardado se olvida.
+  const firstDataRef = useRef<SyncData | null>(null);
   useEffect(() => {
-    if (!supabaseActive || !cloudReadyRef.current) return;
-    if (skipNextPushRef.current) {
-      skipNextPushRef.current = false;
-      return;
-    }
-    const timer = setTimeout(() => {
-      void pushToCloud();
-    }, 1200);
+    if (!supabaseActive || initialLoading) return;
+    firstDataRef.current ??= data;
+    const known = Object.keys(sync.base).length > 0;
+    const dirty = known
+      ? hasChanges(diffCampaign(sync.base, data))
+      : pendingRef.current || firstDataRef.current !== data;
+    setPending(dirty);
+    if (!dirty) return;
+    const timer = setTimeout(() => void syncNowRef.current(), SYNC_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [supabaseActive, combatants, items, monsters, npcs, spells, notes, party, homebrew, pushToCloud]);
+  }, [supabaseActive, initialLoading, data, sync.base, setPending]);
 
-  // Reintentar la cola pendiente en cuanto vuelva la conexión.
+  // Al volver la conexión o a la pestaña: recoge lo que cambió en otro sitio.
   useEffect(() => {
-    const onOnline = () => {
-      if (supabaseActive && cloudReadyRef.current && pendingSyncRef.current) {
-        void pushToCloud();
-      }
+    if (!supabaseActive || initialLoading) return;
+    const resume = () => {
+      if (document.visibilityState === 'visible') void syncNowRef.current();
     };
-    window.addEventListener('online', onOnline);
-    return () => window.removeEventListener('online', onOnline);
-  }, [supabaseActive, pushToCloud]);
+    window.addEventListener('online', resume);
+    document.addEventListener('visibilitychange', resume);
+    return () => {
+      window.removeEventListener('online', resume);
+      document.removeEventListener('visibilitychange', resume);
+    };
+  }, [supabaseActive, initialLoading]);
 
   // ---- Respaldo / restauración de la campaña ----------------------------
   const getCampaign = useCallback(
