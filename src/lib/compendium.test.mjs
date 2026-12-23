@@ -39,5 +39,5 @@ test('layout loads woff2 fonts and service worker caches /api/compendium', () =>
 
   const swSource = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
   assert.match(swSource, /\/api\/compendium/);
-  assert.match(swSource, /dm-companion-v2/);
+  assert.match(swSource, /dm-companion-v3/);
 });

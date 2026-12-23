@@ -2,13 +2,14 @@
  * Middleware global de seguridad:
  *  1. Fuerza HTTPS (HSTS ya lo añade next.config.js en producción).
  *  2. Añade cabeceras de seguridad a toda respuesta (defensa en profundidad).
- *  3. Refresca la sesión Supabase y bloquea el acceso sin sesión.
+ *  3. Refresca la sesión Supabase y bloquea el acceso sin sesión. Si Supabase
+ *     no responde devuelve 503 en pocos segundos: nunca concede acceso.
  *  4. Limita los intentos de login por IP en /api/auth/login.
  *  5. Rechaza cuerpos multipart salvo en rutas permitidas y limita su tamaño.
  */
 import { NextResponse, type NextRequest } from 'next/server';
-import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { consume, loginPolicy } from '@/lib/security/rateLimit';
+import { checkSession } from '@/lib/supabase/middlewareSession';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -27,16 +28,6 @@ const PUBLIC_PATHS = [
 const PUBLIC_API = ['/api/auth/login', '/api/health', '/api/compendium'];
 // Única ruta que admite subida de archivos (con lista blanca en /api/uploads).
 const UPLOAD_ROUTES = ['/api/uploads'];
-
-const REFRESHABLE = 60 * 1000; // evita refrescar la sesión en cada petición
-
-// Cota para las llamadas de auth a Supabase. Vercel corta el middleware a los
-// ~25 s con `MIDDLEWARE_INVOCATION_TIMEOUT` (504 en toda la web) si la nube no
-// responde; con este límite una Supabase caída degrada a "sin sesión" → /login.
-const AUTH_TIMEOUT_MS = 4000;
-
-const fetchWithTimeout: typeof fetch = (input, init) =>
-  fetch(input, { ...init, signal: AbortSignal.timeout(AUTH_TIMEOUT_MS) });
 
 function clientIp(req: NextRequest): string {
   const realIp = req.headers.get('x-real-ip')?.trim();
@@ -79,6 +70,26 @@ function securityHeaders(res: NextResponse) {
     'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()'
   );
   return res;
+}
+
+/** Supabase no responde: se deniega el acceso sin tocar la sesión del usuario. */
+function authUnavailable(pathname: string): NextResponse {
+  const headers = { 'Retry-After': '10', 'Cache-Control': 'no-store' };
+  if (pathname.startsWith('/api')) {
+    return NextResponse.json(
+      { error: 'El servicio de autenticación no responde. Inténtalo de nuevo en unos segundos.' },
+      { status: 503, headers }
+    );
+  }
+  return new NextResponse(
+    `<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Servicio no disponible | DM Companion</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d12;color:#e2e8f0;font-family:system-ui,sans-serif}main{max-width:26rem;padding:2rem;text-align:center}a{color:#fbbf24}</style>
+</head><body><main><h1>No podemos verificar tu sesión</h1>
+<p>El servicio de autenticación no responde. Tu sesión y tus datos locales siguen intactos.</p>
+<p><a href="">Reintentar</a></p></main></body></html>`,
+    { status: 503, headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } }
+  );
 }
 
 export async function middleware(req: NextRequest) {
@@ -157,79 +168,58 @@ export async function middleware(req: NextRequest) {
     return securityHeaders(NextResponse.next());
   }
 
-  let response = NextResponse.next({ request: { headers: req.headers } });
-
-  const supabase = createServerClient(supabaseUrl!, supabaseKey!, {
-    global: { fetch: fetchWithTimeout },
-    cookies: {
-      getAll() {
-        return req.cookies.getAll();
-      },
-      setAll(cookiesToSet: { name: string; value: string; options?: CookieOptions }[]) {
-        // Propaga las cookies renovadas a la petición y a la respuesta,
-        // endureciendo siempre sus atributos (httpOnly/secure/sameSite).
-        cookiesToSet.forEach(({ name, value }) => req.cookies.set(name, value));
-        response = NextResponse.next({ request: { headers: req.headers } });
-        cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, {
-            ...options,
-            httpOnly: true,
-            secure: isProd,
-            sameSite: 'lax',
-            path: '/',
-          });
-        });
-      },
-    },
+  const session = await checkSession({
+    url: supabaseUrl!,
+    key: supabaseKey!,
+    cookies: req.cookies.getAll(),
   });
 
-  // Refresco del token de acceso caducado (solo toca cookies en ese caso).
-  const cookieRefreshAt = req.cookies.get('dm-companion-refresh')?.value;
-  const shouldRefresh = !cookieRefreshAt || Date.now() - Number(cookieRefreshAt) > REFRESHABLE;
-  if (shouldRefresh) {
-    try {
-      const { data } = await supabase.auth.getSession();
-      if (data.session) {
-        response.cookies.set('dm-companion-refresh', String(Date.now()), {
-          httpOnly: true,
-          secure: isProd,
-          sameSite: 'lax',
-          path: '/',
-          maxAge: 60 * 60 * 24 * 7,
-        });
-      }
-    } catch {
-      // Supabase no responde: se omite el refresco y se sigue sin sesión.
-    }
+  if (session.status === 'unavailable') {
+    console.error(`[middleware] Supabase Auth no disponible: ${session.reason}`);
+    return securityHeaders(authUnavailable(pathname));
   }
 
-  let userId: string | null = null;
-  try {
-    const { data } = await supabase.auth.getUser();
-    userId = data.user?.id ?? null;
-  } catch {
-    userId = null;
-  }
+  // Propaga las cookies renovadas (o borradas) a la respuesta, endureciendo
+  // siempre sus atributos.
+  const applyCookies = (res: NextResponse) => {
+    session.cookies.forEach(({ name, value, options }) =>
+      res.cookies.set(name, value, {
+        ...options,
+        httpOnly: true,
+        secure: isProd,
+        sameSite: 'lax',
+        path: '/',
+      })
+    );
+    return res;
+  };
 
-  if (!userId) {
+  if (session.status !== 'authenticated') {
     if (pathname.startsWith('/api')) {
-      return securityHeaders(NextResponse.json({ error: 'No autenticado.' }, { status: 401 }));
+      return securityHeaders(
+        applyCookies(NextResponse.json({ error: 'No autenticado.' }, { status: 401 }))
+      );
     }
     const url = req.nextUrl.clone();
     url.pathname = '/login';
     url.searchParams.set('next', pathname);
-    const redirect = NextResponse.redirect(url);
-    // Reutiliza las cookies renovadas del intento de sesión.
-    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
-    return securityHeaders(redirect);
+    return securityHeaders(applyCookies(NextResponse.redirect(url)));
   }
 
+  // La petición también las recibe: la ruta no debe refrescar otra vez.
+  session.cookies.forEach(({ name, value }) => req.cookies.set(name, value));
+  const response = applyCookies(NextResponse.next({ request: { headers: req.headers } }));
+
   // Cabecera con el usuario verificado (para las rutas de API).
-  response.headers.set('x-authenticated-user', userId);
+  response.headers.set('x-authenticated-user', session.userId);
   return securityHeaders(response);
 }
 
 export const config = {
-  // Excluye estáticos y fuentes del middleware.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
+  // Excluye los archivos estáticos de `public/` y los de Next: no necesitan
+  // sesión y sus cabeceras de seguridad las pone next.config.js. Las rutas
+  // /api pasan siempre por aquí, aunque su URL termine en una extensión.
+  matcher: [
+    '/((?!_next/static|_next/image|(?!api/).*\\.(?:js|mjs|css|map|wasm|pdf|woff|woff2|ttf|otf|svg|png|jpg|jpeg|gif|webp|avif|ico|webmanifest|txt|xml)$).*)',
+  ],
 };

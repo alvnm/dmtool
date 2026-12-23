@@ -6,9 +6,13 @@
  *    del bestiario/grimorio/objetos sin red.
  *  - Resto de API y Supabase: siempre red (nunca cachear datos privados).
  */
-const CACHE = 'dm-companion-v2';
+// v3: descarta copias de /login guardadas por error como '/' o como el worker PDF.
+const CACHE = 'dm-companion-v3';
 const COMPENDIUM_CACHE = 'dm-companion-compendium-v2';
 const ACTIVE_CACHES = [CACHE, COMPENDIUM_CACHE];
+
+// Una respuesta redirigida (p. ej. a /login) no es el recurso pedido: no se guarda.
+const isCacheable = res => res.ok && !res.redirected && res.type !== 'opaqueredirect';
 
 const SHELL_URLS = ['/', '/combat', '/login'];
 const STATIC_ASSETS = [
@@ -27,7 +31,7 @@ self.addEventListener('install', event => {
         Promise.allSettled(
           [...SHELL_URLS, ...STATIC_ASSETS].map(url =>
             fetch(url, { credentials: 'same-origin' }).then(res => {
-              if (res.ok && res.type !== 'opaqueredirect') {
+              if (isCacheable(res)) {
                 return cache.put(url, res);
               }
               return undefined;
@@ -85,7 +89,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          if (response.ok && response.type !== 'opaqueredirect') {
+          if (isCacheable(response)) {
             const copy = response.clone();
             caches.open(CACHE).then(cache => cache.put(request, copy));
           }
@@ -110,7 +114,7 @@ self.addEventListener('fetch', event => {
       cached =>
         cached ||
         fetch(request).then(response => {
-          if (response.ok) {
+          if (isCacheable(response)) {
             const copy = response.clone();
             caches.open(CACHE).then(cache => cache.put(request, copy));
           }

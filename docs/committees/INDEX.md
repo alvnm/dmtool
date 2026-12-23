@@ -8,6 +8,7 @@ Registro cronológico de actas para coordinar trabajo y decisiones entre agentes
 | 2026-12-09 | [Biblioteca predeterminada desde Google Drive](minutes/2026-12-09-drive-como-fuente.md) | Aprobado | Drive reemplaza a D&D Beyond como fuente predeterminada. |
 | 2026-12-13 | [Contenido casero (Homebrew) con plantillas](minutes/2026-12-13-homebrew.md) | Aprobado | Sección Homebrew con plantillas, guardado en campaña y envío a bestiario, inventario y grimorio. |
 | 2026-12-15 | [Sincronización bidireccional con Supabase](minutes/2026-12-15-sincronizacion-supabase.md) | Aprobado | Sesión unificada con `@supabase/ssr`, API `/api/campaign`, mapeo inverso, cola offline y migración `0004_rls_hardening.sql`. |
+| 2026-12-22 | [504 del middleware con Supabase sin respuesta](minutes/2026-12-22-timeout-middleware.md) | Aprobado | Presupuesto total para Supabase Auth, 503 si no responde, matcher sin estáticos y Node 22. |
 
 ---
 

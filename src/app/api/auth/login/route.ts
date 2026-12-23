@@ -11,6 +11,7 @@
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient, serverSupabaseConfigured } from '@/lib/supabase/server';
+import { isAuthUnavailable } from '@/lib/supabase/authDeadline';
 import { consume, loginPolicy, reset } from '@/lib/security/rateLimit';
 import { invalid, isEmail, isPlainObject, isText } from '@/lib/security/validate';
 import { sanitizeText } from '@/lib/security/sanitize';
@@ -85,6 +86,10 @@ export async function POST(req: NextRequest) {
   const supabase = createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
+  if (isAuthUnavailable(error)) {
+    console.error(`[auth/login] Supabase Auth no disponible: ${error?.name} (${error?.status})`);
+    return genericFailure(503, 'El servicio de autenticación no responde. Inténtalo más tarde.');
+  }
   if (error || !data.session) {
     return genericFailure(401);
   }
@@ -97,19 +102,7 @@ export async function POST(req: NextRequest) {
     user: { id: data.user.id, email: data.user.email },
   });
 
-  // Cookies de sesión endurecidas (httpOnly, secure en prod, sameSite=lax).
-  // El cliente SSR de @supabase/ssr ya persiste access/refresh token en cookies
-  // httpOnly; aquí solo reforzamos el marcador de refresco.
-  const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax' as const,
-    path: '/',
-  };
-  res.cookies.set('dm-companion-refresh', String(Date.now()), {
-    ...cookieOptions,
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  // Las cookies de sesión (httpOnly) ya las escribe createSupabaseServerClient().
 
   // Evita cachear respuestas de autenticación.
   res.headers.set('Cache-Control', 'no-store');

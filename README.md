@@ -48,7 +48,7 @@ Cada tipo de contenido se define como una plantilla de campos. La sección dibuj
 
 ## Puesta en marcha
 
-Necesitas Node 18.17 o superior.
+Necesitas Node 22 o superior (lo exige `@supabase/supabase-js`).
 
 ```bash
 npm install

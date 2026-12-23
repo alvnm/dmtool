@@ -7,6 +7,7 @@
  */
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { createDeadlineFetch } from './authDeadline';
 import { assertClientSafeKey } from './keys';
 
 const PLACEHOLDER_URL = 'https://placeholder-project.supabase.co';
@@ -24,6 +25,9 @@ export function serverSupabaseConfigured(): boolean {
   }
 }
 
+/** Tope total de las operaciones de auth en una ruta de API. */
+const ROUTE_AUTH_BUDGET_MS = 8000;
+
 /** Crea un cliente Supabase atado a la sesión del usuario de la petición. */
 export function createSupabaseServerClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || PLACEHOLDER_URL;
@@ -31,6 +35,7 @@ export function createSupabaseServerClient() {
   const cookieStore = cookies();
 
   return createServerClient(url, key, {
+    global: { fetch: createDeadlineFetch(ROUTE_AUTH_BUDGET_MS).fetch },
     cookies: {
       getAll() {
         return cookieStore.getAll();

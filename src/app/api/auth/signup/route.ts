@@ -126,13 +126,6 @@ export async function POST(req: NextRequest) {
 
   if (session) {
     reset(`signup-email:${email}`);
-    res.cookies.set('dm-companion-refresh', String(Date.now()), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
-    });
   }
 
   res.headers.set('Cache-Control', 'no-store');
